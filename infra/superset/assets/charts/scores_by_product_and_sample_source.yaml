@@ -1,0 +1,50 @@
+slice_name: Scores by product and sample source
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - product_label
+  - sample_source_label
+  metrics:
+  - respondents
+  - mean_liking
+  - sd_liking
+  - liking_top2_pct
+  - pi_top2_pct
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  order_desc: true
+  page_length: 0
+  include_search: false
+  show_cell_bars: true
+  color_pn: true
+  column_config:
+    respondents:
+      showCellBars: false
+      horizontalAlign: right
+    mean_liking:
+      showCellBars: false
+      horizontalAlign: right
+    sd_liking:
+      showCellBars: false
+      horizontalAlign: right
+    liking_top2_pct:
+      showCellBars: true
+      horizontalAlign: right
+    pi_top2_pct:
+      showCellBars: true
+      horizontalAlign: right
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 8ba6c8d0-4b10-5212-a147-0c9d2687bf9d
+version: 1.0.0
+dataset_uuid: 258302fc-ea7e-5485-a224-98b4075ecef2

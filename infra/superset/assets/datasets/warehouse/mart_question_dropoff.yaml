@@ -1,0 +1,159 @@
+table_name: mart_question_dropoff
+main_dttm_col: null
+description: 'marts.mart_question_dropoff: additive counts and sums. Metrics are suppressed
+  under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 1f1b6322-4db1-56be-962d-3ba9b6355c76
+metrics:
+- metric_name: question_answered
+  verbose_name: Answered
+  metric_type: null
+  expression: case when sum(n_reached) >= 30 then sum(n_answered) end
+  description: Suppressed when n_reached sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: question_reached
+  verbose_name: Reached
+  metric_type: null
+  expression: case when sum(n_reached) >= 30 then sum(n_reached) end
+  description: Suppressed when n_reached sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: dropoff_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: week
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: survey_key
+  verbose_name: Survey
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: question_key
+  verbose_name: Question key
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: position
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_reached
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_answered
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_dropped_here
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: question_label
+  verbose_name: Question
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: to_char(position, 'FM00') || ' ' || replace(replace(question_key, '_',
+    ' '), ' jar', ' (just right?)')
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

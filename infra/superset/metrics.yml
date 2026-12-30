@@ -1,0 +1,229 @@
+# Metric definitions for the Superset datasets. `make superset-assets` (build_assets.py) turns each one into
+# a dataset metric wrapped for small-cell suppression:
+#
+#     case when sum(<base n>) >= <min_cell_size> then <expression> end
+#
+# so a chart can never show a score for fewer than min_cell_size respondents (brief section 3.6). Charts
+# use these saved metrics only. min_cell_size comes from the survey config (reporting.min_cell_size).
+# Always from counts and sums, never an average of averages.
+#
+# Per dataset: `columns` are the real columns of the mart (`label` is the name readers see, `temporal: true` marks
+# a date a chart can group by week); `calculated_columns` are display labels made from them, for readable axes;
+# `per_attribute` makes one metric per rated attribute found in the survey configs (radar axes).
+
+datasets:
+  mart_product_scores:
+    # The columns of marts.mart_product_scores (a test compares this list with the real table).
+    columns:
+      - {name: score_key, type: TEXT}
+      - {name: study_key, type: TEXT}
+      - {name: product_code, type: TEXT}
+      - {name: product_label, type: TEXT, label: Product}
+      - {name: is_benchmark, type: BOOLEAN, label: Benchmark}
+      - {name: sample_source, type: TEXT, label: Sample source code}
+      - {name: quota_cell, type: TEXT, label: Quota cell code}
+      - {name: n_responses, type: BIGINT}
+      - {name: n_liking, type: BIGINT}
+      - {name: liking_sum, type: NUMERIC}
+      - {name: liking_sumsq, type: NUMERIC}
+      - {name: liking_top2_n, type: BIGINT}
+      - {name: n_liking_score_1, type: BIGINT}
+      - {name: n_liking_score_2, type: BIGINT}
+      - {name: n_liking_score_3, type: BIGINT}
+      - {name: n_liking_score_4, type: BIGINT}
+      - {name: n_liking_score_5, type: BIGINT}
+      - {name: n_liking_score_6, type: BIGINT}
+      - {name: n_liking_score_7, type: BIGINT}
+      - {name: n_liking_score_8, type: BIGINT}
+      - {name: n_liking_score_9, type: BIGINT}
+      - {name: n_purchase_intent, type: BIGINT}
+      - {name: pi_top2_n, type: BIGINT}
+    calculated_columns:
+      - &sample_source_label
+        name: sample_source_label
+        label: Sample source
+        type: TEXT
+        expression: "case when sample_source ~ '^panel_' then 'Panel ' || upper(replace(substr(sample_source, 7), '_', ' ')) else initcap(replace(sample_source, '_', ' ')) end"
+      - &quota_cell_label
+        name: quota_cell_label
+        label: Respondent group
+        type: TEXT
+        expression: "initcap(replace(regexp_replace(regexp_replace(quota_cell, '_([0-9]+)_([0-9]+)$', ' \\1-\\2'), '_([0-9]+)p$', ' \\1+'), '_', ' '))"
+    metrics:
+      respondents:
+        label: Respondents (overall liking)
+        base_n: n_liking
+        expression: sum(n_liking)
+        d3format: ",d"
+      mean_liking:
+        label: Mean overall liking (1-9)
+        base_n: n_liking
+        expression: sum(liking_sum)::float / sum(n_liking)
+        d3format: ".2f"
+      sd_liking:
+        label: Standard deviation of liking
+        base_n: n_liking
+        # sample standard deviation from n, sum and sum of squares
+        expression: sqrt((sum(liking_sumsq) - sum(liking_sum)::float ^ 2 / sum(n_liking)) / nullif(sum(n_liking) - 1, 0))
+        d3format: ".2f"
+      liking_top2_pct:
+        label: Liking top-2-box (8-9), %
+        base_n: n_liking
+        expression: 100.0 * sum(liking_top2_n) / sum(n_liking)
+        d3format: ".1f"
+      pi_respondents:
+        label: Respondents (purchase intent)
+        base_n: n_purchase_intent
+        expression: sum(n_purchase_intent)
+        d3format: ",d"
+      pi_top2_pct:
+        label: Purchase intent top-2-box (4-5), %
+        base_n: n_purchase_intent
+        expression: 100.0 * sum(pi_top2_n) / sum(n_purchase_intent)
+        d3format: ".1f"
+      # the distribution: share of respondents giving each score (the base n is the product's total)
+      liking_score_1_pct: {label: "Score 1 (dislike extremely), %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_1) / sum(n_liking), d3format: ".1f"}
+      liking_score_2_pct: {label: "Score 2, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_2) / sum(n_liking), d3format: ".1f"}
+      liking_score_3_pct: {label: "Score 3, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_3) / sum(n_liking), d3format: ".1f"}
+      liking_score_4_pct: {label: "Score 4, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_4) / sum(n_liking), d3format: ".1f"}
+      liking_score_5_pct: {label: "Score 5 (neither), %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_5) / sum(n_liking), d3format: ".1f"}
+      liking_score_6_pct: {label: "Score 6, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_6) / sum(n_liking), d3format: ".1f"}
+      liking_score_7_pct: {label: "Score 7, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_7) / sum(n_liking), d3format: ".1f"}
+      liking_score_8_pct: {label: "Score 8, %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_8) / sum(n_liking), d3format: ".1f"}
+      liking_score_9_pct: {label: "Score 9 (like extremely), %", base_n: n_liking, expression: 100.0 * sum(n_liking_score_9) / sum(n_liking), d3format: ".1f"}
+  mart_attribute_scores:
+    columns:
+      - {name: score_key, type: TEXT}
+      - {name: study_key, type: TEXT}
+      - {name: product_code, type: TEXT}
+      - {name: product_label, type: TEXT, label: Product}
+      - {name: sample_source, type: TEXT, label: Sample source code}
+      - {name: attribute, type: TEXT, label: Attribute code}
+      - {name: n_rating, type: BIGINT}
+      - {name: rating_sum, type: NUMERIC}
+      - {name: rating_sumsq, type: NUMERIC}
+    calculated_columns:
+      - *sample_source_label
+      - &attribute_label
+        name: attribute_label
+        label: Attribute
+        type: TEXT
+        expression: "initcap(replace(attribute, '_', ' '))"
+    metrics:
+      mean_rating: {label: Mean attribute rating, base_n: n_rating, expression: "sum(rating_sum)::float / sum(n_rating)", d3format: ".2f"}
+      attribute_respondents: {label: Ratings, base_n: n_rating, expression: sum(n_rating), d3format: ",d"}
+    per_attribute: {base_n: n_rating, expression: "case when sum(n_rating) filter (where attribute = '{attribute}') >= {min} then sum(rating_sum) filter (where attribute = '{attribute}')::float / sum(n_rating) filter (where attribute = '{attribute}') end", d3format: ".2f"}
+  mart_jar_penalty:
+    # A group's penalty is the liking of the just-right group minus the group's liking. It is shown only when
+    # the group has at least 20% of the answers and, like every metric, at least the reporting minimum; the
+    # just-right group it is compared with must reach the minimum too ({min} is replaced by it).
+    columns:
+      - {name: penalty_key, type: TEXT}
+      - {name: study_key, type: TEXT}
+      - {name: product_code, type: TEXT}
+      - {name: product_label, type: TEXT, label: Product}
+      - {name: attribute, type: TEXT, label: Attribute code}
+      - {name: n_total, type: BIGINT}
+      - {name: n_too_little, type: BIGINT}
+      - {name: n_just_right, type: BIGINT}
+      - {name: n_too_much, type: BIGINT}
+      - {name: liking_sum_too_little, type: NUMERIC}
+      - {name: liking_sum_just_right, type: NUMERIC}
+      - {name: liking_sum_too_much, type: NUMERIC}
+    calculated_columns:
+      - *attribute_label
+      - name: product_attribute_label
+        label: Product and attribute
+        type: TEXT
+        expression: "product_label || ', ' || replace(attribute, '_', ' ')"
+    metrics:
+      share_too_little_pct: {label: "Too little, %", base_n: n_total, expression: "100.0 * sum(n_too_little) / sum(n_total)", d3format: ".1f"}
+      share_just_right_pct: {label: "Just about right, %", base_n: n_total, expression: "100.0 * sum(n_just_right) / sum(n_total)", d3format: ".1f"}
+      share_too_much_pct: {label: "Too much, %", base_n: n_total, expression: "100.0 * sum(n_too_much) / sum(n_total)", d3format: ".1f"}
+      penalty_too_little: {label: "Penalty of too little (liking points)", base_n: n_too_little, expression: "case when sum(n_too_little) >= 0.2 * sum(n_total) and sum(n_just_right) >= {min} then sum(liking_sum_just_right)::float / sum(n_just_right) - sum(liking_sum_too_little)::float / sum(n_too_little) end", d3format: ".2f"}
+      penalty_too_much: {label: "Penalty of too much (liking points)", base_n: n_too_much, expression: "case when sum(n_too_much) >= 0.2 * sum(n_total) and sum(n_just_right) >= {min} then sum(liking_sum_just_right)::float / sum(n_just_right) - sum(liking_sum_too_much)::float / sum(n_too_much) end", d3format: ".2f"}
+      weighted_penalty_too_little: {label: "Weighted penalty of too little", base_n: n_too_little, expression: "case when sum(n_too_little) >= 0.2 * sum(n_total) and sum(n_just_right) >= {min} then (sum(liking_sum_just_right)::float / sum(n_just_right) - sum(liking_sum_too_little)::float / sum(n_too_little)) * sum(n_too_little) / sum(n_total) end", d3format: ".2f"}
+      weighted_penalty_too_much: {label: "Weighted penalty of too much", base_n: n_too_much, expression: "case when sum(n_too_much) >= 0.2 * sum(n_total) and sum(n_just_right) >= {min} then (sum(liking_sum_just_right)::float / sum(n_just_right) - sum(liking_sum_too_much)::float / sum(n_too_much)) * sum(n_too_much) / sum(n_total) end", d3format: ".2f"}
+  mart_field_disposition:
+    columns:
+      - {name: disposition_key, type: TEXT}
+      - {name: field_date, type: DATE, temporal: true}
+      - {name: study_key, type: TEXT, label: Study}
+      - {name: sample_source, type: TEXT, label: Sample source code}
+      - {name: n_responses, type: BIGINT}
+      - {name: n_screened, type: BIGINT}
+      - {name: n_qualified, type: BIGINT}
+      - {name: n_not_qualified, type: BIGINT}
+      - {name: n_partial, type: BIGINT}
+      - {name: n_complete, type: BIGINT}
+      - {name: n_quality_removed, type: BIGINT}
+      - {name: n_purged_underage, type: BIGINT}
+      - {name: n_purged_no_consent, type: BIGINT}
+      - {name: n_purged_incomplete, type: BIGINT}
+    calculated_columns:
+      - *sample_source_label
+    metrics:
+      screened: {label: Screened, base_n: n_screened, expression: sum(n_screened), d3format: ",d"}
+      qualified: {label: Qualified, base_n: n_screened, expression: sum(n_qualified), d3format: ",d"}
+      completes: {label: Completes, base_n: n_screened, expression: sum(n_complete), d3format: ",d"}
+      incidence_pct: {label: "Incidence, %", base_n: n_screened, expression: "100.0 * sum(n_qualified) / nullif(sum(n_screened), 0)", d3format: ".1f"}
+      complete_pct: {label: "Completes, % of screened", base_n: n_screened, expression: "100.0 * sum(n_complete) / sum(n_screened)", d3format: ".1f"}
+      quality_removed: {label: Removed by quality flags, base_n: n_screened, expression: sum(n_quality_removed), d3format: ",d"}
+  mart_quota_progress:
+    columns:
+      - {name: quota_key, type: TEXT}
+      - {name: study_key, type: TEXT}
+      - {name: quota_cell, type: TEXT, label: Quota cell code}
+      - {name: target, type: BIGINT}
+      - {name: n_complete, type: BIGINT}
+      - {name: n_complete_24h, type: BIGINT}
+    calculated_columns:
+      - *quota_cell_label
+    metrics:
+      quota_completes: {label: Completes, base_n: n_complete, expression: sum(n_complete), d3format: ",d"}
+      quota_target: {label: Target, base_n: n_complete, expression: sum(target), d3format: ",d"}
+      quota_share_pct: {label: "Share of target, %", base_n: n_complete, expression: "100.0 * sum(n_complete) / nullif(sum(target), 0)", d3format: ".1f"}
+  mart_response_quality_daily:
+    columns:
+      - {name: quality_key, type: TEXT}
+      - {name: quality_date, type: DATE, temporal: true}
+      - {name: survey_key, type: TEXT, label: Survey}
+      - {name: source_system, type: TEXT, label: Source}
+      - {name: n_responses, type: BIGINT}
+      - {name: n_reportable, type: BIGINT}
+      - {name: n_bot_honeypot, type: BIGINT}
+      - {name: n_bot_speed, type: BIGINT}
+      - {name: n_speeder, type: BIGINT}
+      - {name: n_straightliner, type: BIGINT}
+      - {name: n_duplicate_superseded, type: BIGINT}
+      - {name: n_duplicate_payload, type: BIGINT}
+      - {name: n_partial, type: BIGINT}
+      - {name: n_quarantined, type: BIGINT}
+    metrics:
+      reportable_pct: {label: "Reportable, %", base_n: n_responses, expression: "100.0 * sum(n_reportable) / sum(n_responses)", d3format: ".1f"}
+      speeder_pct: {label: "Speeders, %", base_n: n_responses, expression: "100.0 * sum(n_speeder) / sum(n_responses)", d3format: ".1f"}
+      straightliner_pct: {label: "Straightliners, %", base_n: n_responses, expression: "100.0 * sum(n_straightliner) / sum(n_responses)", d3format: ".1f"}
+      partial_pct: {label: "Partial, %", base_n: n_responses, expression: "100.0 * sum(n_partial) / sum(n_responses)", d3format: ".1f"}
+      quality_responses: {label: Responses, base_n: n_responses, expression: sum(n_responses), d3format: ",d"}
+      bot_honeypot_pct: {label: "Bots (hidden field), %", base_n: n_responses, expression: "100.0 * sum(n_bot_honeypot) / sum(n_responses)", d3format: ".1f"}
+      bot_speed_pct: {label: "Bots (impossible speed), %", base_n: n_responses, expression: "100.0 * sum(n_bot_speed) / sum(n_responses)", d3format: ".1f"}
+      duplicate_pct: {label: "Repeat entries, %", base_n: n_responses, expression: "100.0 * sum(n_duplicate_superseded + n_duplicate_payload) / sum(n_responses)", d3format: ".1f"}
+  mart_question_dropoff:
+    columns:
+      - {name: dropoff_key, type: TEXT}
+      - {name: week, type: DATE, temporal: true}
+      - {name: survey_key, type: TEXT, label: Survey}
+      - {name: question_key, type: TEXT, label: Question key}
+      - {name: position, type: BIGINT}
+      - {name: n_reached, type: BIGINT}
+      - {name: n_answered, type: BIGINT}
+      - {name: n_dropped_here, type: BIGINT}
+    calculated_columns:
+      # numbered, so that sorting by name keeps the questionnaire order
+      - name: question_label
+        label: Question
+        type: TEXT
+        expression: "to_char(position, 'FM00') || ' ' || replace(replace(question_key, '_', ' '), ' jar', ' (just right?)')"
+    metrics:
+      question_answered: {label: Answered, base_n: n_reached, expression: sum(n_answered), d3format: ",d"}
+      question_reached: {label: Reached, base_n: n_reached, expression: sum(n_reached), d3format: ",d"}

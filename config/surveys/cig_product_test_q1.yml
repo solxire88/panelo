@@ -1,0 +1,265 @@
+# Halden Research product test, Q1. Fictional study: the agency, client and brands are invented and
+# every response is synthetic. The field ids are the element ids of the Formbricks survey recorded in
+# task 6 (scripts/formbricks-recorder/survey.json); answers arrive as the option's label text.
+spec_version: 1
+survey_key: cig_product_test_q1
+display_name: "Cigarette product test, Q1 (synthetic)"
+owner: "research-ops@halden-research.example"
+status: active
+regulated: true                  # age and consent gate (P2); the screener block is read from then on
+
+study:                           # read from P4; kept here so the file is already complete
+  study_key: hr_2026_001
+  client: "Ardent Tobacco Co."
+  category: cigarettes
+  methodology: monadic           # each respondent tests one blind-coded product
+  target_completes: 600
+  products:
+    "384": {brand: "Norvane", variant: "Original", benchmark: false}
+    "517": {brand: "Norvane", variant: "Smooth", benchmark: false}
+    "921": {brand: "Calder", variant: "Classic", benchmark: true}
+  sample_sources: [panel_fr_a, panel_be_b]
+  quotas:                        # quota cell (hidden field `sample_cell`): target completes, 600 in all
+    daily_18_34: 150
+    daily_35_54: 180
+    daily_55p: 80
+    occasional_18_34: 75
+    occasional_35_54: 75
+    occasional_55p: 40
+
+source:
+  system: formbricks
+  instance: formbricks_main
+  survey_ids:
+    - "cb819f704fbb3c415d92b2f67"   # the id the synthetic generator uses
+    - "cmx12ysf2000b01qwlt4eh3rf"   # the survey recorded from a real Formbricks (task 6)
+  ingest: webhook
+  reconcile: daily
+  freshness_target_minutes: 15
+
+languages: [fr, en]
+
+screener:
+  consent_field: consent
+  consent_value: accepted
+  age_field: age_band
+  underage_values: [under_18]
+  smoker_field: smoker_type
+  qualifying_values: [daily, occasional]
+
+respondent:
+  identity_fields: [panelist_id]
+
+pii:                              # personal fields: what the gate does with each, before staging
+  scan_free_text: true
+  fields:
+    - {source_field: postcode, canonical: postcode, action: band, band: region_fr_be, normalize: trim_lower}
+
+hidden_fields:                   # canonical name: the Formbricks hidden field id
+  panelist_id: panelist_id
+  sample_source: panel_source
+  product_code: product_code
+  quota_cell: sample_cell
+  honeypot: website                # a field humans never see: bots fill it
+
+scales:
+  hedonic_9:                     # 9-point hedonic liking, 9 = like extremely
+    min: 1
+    max: 9
+    labels:
+      9: ["like extremely", "j'aime extrêmement"]
+      8: ["like very much", "j'aime beaucoup"]
+      7: ["like moderately", "j'aime modérément"]
+      6: ["like slightly", "j'aime légèrement"]
+      5: ["neither like nor dislike", "ni j'aime ni je n'aime pas"]
+      4: ["dislike slightly", "je n'aime pas légèrement"]
+      3: ["dislike moderately", "je n'aime pas modérément"]
+      2: ["dislike very much", "je n'aime pas beaucoup"]
+      1: ["dislike extremely", "je n'aime pas du tout"]
+  jar_aftertaste_5:
+    min: 1
+    max: 5
+    labels:
+      1: ["much too weak", "beaucoup trop faible"]
+      2: ["somewhat too weak", "un peu trop faible"]
+      3: ["just about right", "juste comme il faut"]
+      4: ["somewhat too strong", "un peu trop fort"]
+      5: ["much too strong", "beaucoup trop fort"]
+  jar_strength_5:                # just about right: 3; 1-2 too weak, 4-5 too strong
+    min: 1
+    max: 5
+    labels:
+      1: ["much too weak", "beaucoup trop faible"]
+      2: ["somewhat too weak", "un peu trop faible"]
+      3: ["just about right", "juste comme il faut"]
+      4: ["somewhat too strong", "un peu trop fort"]
+      5: ["much too strong", "beaucoup trop fort"]
+  pi_5:                          # purchase intent, 5 = definitely would buy
+    min: 1
+    max: 5
+    labels:
+      5: ["definitely would buy", "je l'achèterais certainement"]
+      4: ["probably would buy", "je l'achèterais probablement"]
+      3: ["might or might not buy", "je l'achèterais peut-être"]
+      2: ["probably would not buy", "je ne l'achèterais probablement pas"]
+      1: ["definitely would not buy", "je ne l'achèterais certainement pas"]
+
+questions:
+  - key: consent
+    type: single_choice
+    position: 1
+    source_fields: [{id: consent}]
+    options:
+      accepted: ["accepted"]
+      dismissed: ["dismissed"]      # how Formbricks encodes a refusal is not recorded yet
+    labels:
+      - from: 2026-01-01
+        en: "This study is for adult smokers only. Your answers are used for market research and handled under GDPR. Do you agree to take part?"
+        fr: "Cette étude s'adresse uniquement aux fumeurs adultes. Vos réponses sont utilisées pour une étude de marché et traitées conformément au RGPD. Acceptez-vous de participer ?"
+
+  - key: age_band
+    type: single_choice
+    position: 2
+    source_fields: [{id: age_band}]
+    options:
+      "under_18": ["Under 18", "Moins de 18 ans"]
+      "18_24": ["18-24", "18-24 ans"]
+      "25_34": ["25-34", "25-34 ans"]
+      "35_44": ["35-44", "35-44 ans"]
+      "45_54": ["45-54", "45-54 ans"]
+      "55_plus": ["55 or older", "55 ans ou plus"]
+    labels:
+      - from: 2026-01-01
+        en: "Which age band are you in?"
+        fr: "Dans quelle tranche d'âge vous situez-vous ?"
+
+  - key: smoker_type
+    type: single_choice
+    position: 3
+    source_fields: [{id: smoker_type}]
+    options:
+      "daily": ["I smoke every day", "Je fume tous les jours"]
+      "occasional": ["I smoke occasionally", "Je fume occasionnellement"]
+      "former": ["I used to smoke", "J'ai fumé auparavant"]
+      "never": ["I have never smoked", "Je n'ai jamais fumé"]
+    labels:
+      - from: 2026-01-01
+        en: "Which best describes you?"
+        fr: "Lequel de ces profils vous décrit le mieux ?"
+
+  - key: overall_liking
+    type: hedonic
+    scale: hedonic_9
+    position: 4
+    source_fields: [{id: overall_liking}]
+    labels:
+      - from: 2026-01-01
+        en: "Overall, how much did you like or dislike the product you tested?"
+        fr: "Globalement, dans quelle mesure avez-vous aimé ou non le produit testé ?"
+
+  - key: strength_jar
+    type: jar
+    scale: jar_strength_5
+    attribute: strength
+    penalty_on: overall_liking
+    position: 5
+    source_fields: [{id: jar_strength}]      # the field id differs from the question key on purpose
+    labels:
+      - from: 2026-01-01
+        en: "The strength of the taste was:"
+        fr: "L'intensité du goût était :"
+
+  - key: purchase_intent
+    type: purchase_intent
+    scale: pi_5
+    position: 6
+    source_fields: [{id: purchase_intent}]
+    labels:
+      - from: 2026-01-01
+        en: "If this product were available, how likely would you be to buy it?"
+        fr: "Si ce produit était disponible, quelle est la probabilité que vous l'achetiez ?"
+
+  - key: improvement_comment
+    type: free_text
+    position: 7
+    source_fields: [{id: comment}]
+    labels:
+      - from: 2026-01-01
+        en: "Anything else you want to tell us about this product?"
+        fr: "Souhaitez-vous ajouter autre chose à propos de ce produit ?"
+
+  - key: taste_liking
+    type: hedonic
+    scale: hedonic_9
+    attribute: taste
+    position: 8
+    source_fields:
+      - {id: attr_taste, until: 2026-02-01}            # renamed in the survey tool on 1 February
+      - {id: attr_taste_liking, from: 2026-02-01}
+    labels:
+      - from: 2026-01-01
+        en: "How much did you like the taste?"
+        fr: "Dans quelle mesure avez-vous aimé le goût ?"
+      - from: 2026-02-01
+        en: "How much did you like the taste of the product?"
+        fr: "Dans quelle mesure avez-vous aimé le goût du produit ?"
+
+  - key: aftertaste_liking
+    type: hedonic
+    scale: hedonic_9
+    attribute: aftertaste
+    position: 9
+    source_fields: [{id: attr_aftertaste}]
+    labels:
+      - from: 2026-01-01
+        en: "How much did you like the aftertaste?"
+        fr: "Dans quelle mesure avez-vous aimé l'arrière-goût ?"
+
+  - key: smoothness_liking
+    type: hedonic
+    scale: hedonic_9
+    attribute: smoothness
+    position: 10
+    source_fields: [{id: attr_smoothness}]
+    labels:
+      - from: 2026-01-01
+        en: "How much did you like the smoothness?"
+        fr: "Dans quelle mesure avez-vous aimé la douceur ?"
+
+  - key: aroma_liking
+    type: hedonic
+    scale: hedonic_9
+    attribute: aroma
+    position: 11
+    source_fields: [{id: attr_aroma}]
+    labels:
+      - from: 2026-01-01
+        en: "How much did you like the aroma?"
+        fr: "Dans quelle mesure avez-vous aimé l'arôme ?"
+
+  - key: aftertaste_jar
+    type: jar
+    scale: jar_aftertaste_5
+    attribute: aftertaste
+    penalty_on: overall_liking
+    position: 12
+    source_fields: [{id: jar_aftertaste, from: 2026-01-25}]   # added mid-field
+    labels:
+      - from: 2026-01-25
+        en: "The aftertaste was:"
+        fr: "L'arrière-goût était :"
+
+quality:                         # read by the quality flags (int_quality_signals); every value has a default
+  speeder: {median_ratio: 0.33, min_sample: 50, fallback_seconds: 20}
+  bot_speed: {max_seconds: 5, min_answers: 3}
+  straightline: {min_items: 4}
+  duplicate_payload_window_minutes: 10
+  duplicate_payload_min_answers: 8      # a short questionnaire repeats by chance, so it is not checked
+  excluded_flags: [bot_honeypot, bot_speed, speeder, duplicate_superseded, duplicate_payload]
+
+reporting:
+  min_cell_size: 30
+
+retention:
+  raw_pii_days: 30      # then identity values and free text in raw become tokens and redacted text
+  response_days: 730

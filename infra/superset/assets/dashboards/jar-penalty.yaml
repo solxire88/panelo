@@ -1,0 +1,290 @@
+dashboard_title: JAR penalty
+description: Just-about-right shares and the liking lost by products rated too little
+  or too much.
+css: "/* The look of the Panelo dashboards. build_assets.py copies it into every dashboard\
+  \ (Dashboard > CSS). */\n/* Card text and surfaces come from the theme, so light\
+  \ and dark mode both work. */\n\n/* cards */\n.dashboard .dashboard-component-chart-holder\
+  \ {\n  border-radius: 10px;\n  box-shadow: 0 0 0 1px rgba(74, 96, 100, .18), 0 1px\
+  \ 3px rgba(16, 40, 44, .06);\n}\n.dashboard .dashboard-component-chart-holder .header-title\
+  \ { font-size: 16px; font-weight: 700; }\n.dashboard .dashboard-markdown .dashboard-component-chart-holder\
+  \ {\n  padding: 0;\n  overflow: hidden;\n  background: transparent;\n  box-shadow:\
+  \ none;\n}\n\n/* headline numbers */\n.dashboard .superset-legacy-chart-big-number\
+  \ .header-line { font-weight: 700; letter-spacing: -.02em; }\n.dashboard .superset-legacy-chart-big-number\
+  \ .subtitle-line { font-size: 13px !important; opacity: .8; }\n\n/* banner: what\
+  \ the page answers, the study, and the other dashboards */\n.pn-banner {\n  display:\
+  \ flex;\n  flex-direction: column;\n  box-sizing: border-box;\n  height: 176px;\n\
+  \  padding: 24px 30px 0;\n  border-radius: 10px;\n  background: #10282C;\n  color:\
+  \ #A3BDBA;\n}\n.pn-banner h1 {\n  margin: 0 0 8px;\n  color: #FFF;\n  font: 800\
+  \ 30px/1.15 \"Schibsted Grotesk\", \"Public Sans\", sans-serif;\n}\n.pn-banner p\
+  \ { margin: 0 0 6px; max-width: 110ch; color: #E8F2F0; font-size: 15px; line-height:\
+  \ 1.45; }\n.pn-study { font-size: 13px; }\n.pn-tabs { display: flex; gap: 28px;\
+  \ margin-top: auto; }\n.pn-tab a {\n  display: block;\n  padding: 10px 0 11px;\n\
+  \  border-bottom: 3px solid transparent;\n  color: #A3BDBA;\n  font-weight: 600;\n\
+  \  text-decoration: none;\n}\n.pn-tab a:hover, .pn-tab-on a { color: #FFF; }\n.pn-tab-on\
+  \ a { border-bottom-color: #C9EE63; }\n.pn-tab a:focus-visible { outline: 2px solid\
+  \ #C9EE63; outline-offset: 2px; }\n\n/* section headings */\n.pn-heading { padding:\
+  \ 14px 4px 0; }\n.pn-heading h2 { margin: 0 0 2px; font: 700 20px/1.2 \"Schibsted\
+  \ Grotesk\", \"Public Sans\", sans-serif; }\n.pn-heading p { margin: 0; opacity:\
+  \ .8; }\n"
+slug: jar-penalty
+certified_by: null
+certification_details: null
+published: true
+uuid: ee7bdd46-1e6c-5364-b1d3-4957bbce1edf
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-1
+    - ROW-2
+    - ROW-3
+    - ROW-4
+    - ROW-5
+    parents:
+    - ROOT_ID
+  HEADER_ID:
+    id: HEADER_ID
+    type: HEADER
+    meta:
+      text: JAR penalty
+  ROW-1:
+    type: ROW
+    id: ROW-1
+    children:
+    - MARKDOWN-9aaaa298
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  MARKDOWN-9aaaa298:
+    type: MARKDOWN
+    id: MARKDOWN-9aaaa298
+    meta:
+      width: 12
+      height: 22
+      code: <div class="pn-banner"><h1>What should change in each product?</h1><p>Ratings
+        show where a product is weak. Just-about-right (JAR) answers show in which
+        direction.</p><div class="pn-study">Cigarette product test, Q1 (synthetic).
+        Nothing is shown for fewer than 30 respondents.</div><div class="pn-tabs"><span
+        class="pn-tab"><a href="/superset/dashboard/product-scores/">Product scores</a></span><span
+        class="pn-tab pn-tab-on"><a href="/superset/dashboard/jar-penalty/">JAR penalty</a></span><span
+        class="pn-tab"><a href="/superset/dashboard/fieldwork/">Fieldwork</a></span><span
+        class="pn-tab"><a href="/superset/dashboard/response-quality/">Response quality</a></span></div></div>
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-1
+  ROW-2:
+    type: ROW
+    id: ROW-2
+    children:
+    - CHART-99c9d4e7
+    - CHART-147f91cc
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-99c9d4e7:
+    type: CHART
+    id: CHART-99c9d4e7
+    meta:
+      width: 5
+      height: 52
+      sliceName: Sensory profile
+      chartId: 1
+      uuid: 161ff5c4-8031-595c-85e6-5a023418038e
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-2
+  CHART-147f91cc:
+    type: CHART
+    id: CHART-147f91cc
+    meta:
+      width: 7
+      height: 52
+      sliceName: Attribute ratings by product
+      chartId: 2
+      uuid: d0d842ee-46da-5cd2-bedd-401c385f56c2
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-2
+  ROW-3:
+    type: ROW
+    id: ROW-3
+    children:
+    - MARKDOWN-1a4819ed
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  MARKDOWN-1a4819ed:
+    type: MARKDOWN
+    id: MARKDOWN-1a4819ed
+    meta:
+      width: 12
+      height: 9
+      code: <div class="pn-heading"><h2>Too little, too much, or just about right?</h2><p>A
+        penalty is the liking of the just-right group minus the liking of the group
+        that disagreed. It shows only when that group is at least 20% of answers.</p></div>
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-3
+  ROW-4:
+    type: ROW
+    id: ROW-4
+    children:
+    - CHART-77b4d5af
+    - CHART-d7d6fd13
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-77b4d5af:
+    type: CHART
+    id: CHART-77b4d5af
+    meta:
+      width: 7
+      height: 38
+      sliceName: Just-about-right shares
+      chartId: 3
+      uuid: 3ffd4ee0-ba6f-5956-865e-10dd970b3fd7
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-4
+  CHART-d7d6fd13:
+    type: CHART
+    id: CHART-d7d6fd13
+    meta:
+      width: 5
+      height: 38
+      sliceName: Liking lost when it is not just right
+      chartId: 4
+      uuid: 6395094f-79a9-5f5c-9dcd-7fdf1b37aec0
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-4
+  ROW-5:
+    type: ROW
+    id: ROW-5
+    children:
+    - CHART-a783a3b2
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-a783a3b2:
+    type: CHART
+    id: CHART-a783a3b2
+    meta:
+      width: 12
+      height: 24
+      sliceName: JAR shares and penalties
+      chartId: 5
+      uuid: 6759356c-687c-5c1e-a4d3-61ff9311a374
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-5
+metadata:
+  color_scheme: ''
+  refresh_frequency: 0
+  timed_refresh_immune_slices: []
+  expanded_slices: {}
+  label_colors:
+    share_too_little_pct: '#3A6FD8'
+    share_just_right_pct: '#008F86'
+    share_too_much_pct: '#D9651C'
+    penalty_too_little: '#3A6FD8'
+    penalty_too_much: '#D9651C'
+    screened: '#8ECBC4'
+    qualified: '#4AA89F'
+    completes: '#00786F'
+    straightliner_pct: '#3A6FD8'
+    partial_pct: '#B08A00'
+    speeder_pct: '#D9651C'
+    bot_honeypot_pct: '#C04A86'
+    '384': '#008F86'
+    Norvane Original (384): '#008F86'
+    '517': '#D9651C'
+    Norvane Smooth (517): '#D9651C'
+    '921': '#3A6FD8'
+    Calder Classic (921): '#3A6FD8'
+  shared_label_colors: []
+  color_scheme_domain: []
+  cross_filters_enabled: true
+  filter_bar_orientation: HORIZONTAL
+  native_filter_configuration:
+  - id: NATIVE_FILTER-e2d83409
+    name: Product
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: ''
+    targets:
+    - column:
+        name: product_label
+      datasetUuid: b500de15-caa8-5339-bedd-3ddd40bb526b
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+  - id: NATIVE_FILTER-ed2ac2b1
+    name: Attribute
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: ''
+    targets:
+    - column:
+        name: attribute_label
+      datasetUuid: b500de15-caa8-5339-bedd-3ddd40bb526b
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+theme_uuid: null
+version: 1.0.0

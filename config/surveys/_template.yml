@@ -1,0 +1,75 @@
+# Copy to config/surveys/<survey_key>.yml and replace every value. Files starting with "_" are ignored.
+# Check with `make config-validate`. Field reference: docs/onboarding-a-survey.md.
+spec_version: 1
+survey_key: my_survey_q1            # lower case, never renamed once loaded
+display_name: "My survey, Q1"
+owner: "team@example.org"
+status: active                      # active | paused | retired
+regulated: true                     # age and consent gate, needs `screener`
+
+study:
+  study_key: study_001
+  category: beverages
+  methodology: monadic
+  products:                         # blind code -> product; more than one needs hidden_fields.product_code
+    "101": {brand: "Brand", variant: "Variant", benchmark: false}
+
+source:
+  system: formbricks                # formbricks | limesurvey | google_forms | file
+  instance: formbricks_main         # RECEIVER_SOURCES entry, and config/sources/<instance>.yml if pulled
+  survey_ids: ["replace-with-the-source-survey-id"]
+  ingest: webhook                   # webhook | pull | upload
+  reconcile: none                   # daily needs config/sources/<instance>.yml
+
+languages: [fr]
+
+screener:
+  consent_field: consent            # question keys
+  consent_value: accepted           # an option key of that question
+  age_field: age_band
+  underage_values: [under_18]
+
+respondent:
+  identity_fields: [panelist_id]    # hashed before anything is analysed
+
+hidden_fields:                      # canonical name -> field id in the source
+  panelist_id: panelist_id
+
+scales:
+  hedonic_9:
+    min: 1
+    max: 9
+    labels:
+      9: ["j'aime extrêmement"]
+      1: ["je n'aime pas du tout"]
+
+questions:
+  - key: consent
+    type: single_choice
+    position: 1                     # consent first, age second (rule 9)
+    source_fields: [consent]
+    options: {accepted: ["Oui"], refused: ["Non"]}
+    labels: [{from: 2027-01-01, fr: "Acceptez-vous de participer ?"}]
+  - key: age_band
+    type: single_choice
+    position: 2
+    source_fields: [age]
+    options: {under_18: ["Moins de 18 ans"], adult: ["18 ans ou plus"]}
+    labels: [{from: 2027-01-01, fr: "Quel âge avez-vous ?"}]
+  - key: overall_liking             # the product scores dashboard reads this key
+    type: hedonic
+    scale: hedonic_9
+    position: 3
+    source_fields: [liking]
+    labels: [{from: 2027-01-01, fr: "Globalement, l'avez-vous aimé ?"}]
+
+pii:
+  scan_free_text: true
+  fields: []
+
+reporting:
+  min_cell_size: 30                 # at least 30 when regulated
+
+retention:
+  raw_pii_days: 30
+  response_days: 730

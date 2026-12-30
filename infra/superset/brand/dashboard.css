@@ -1,0 +1,55 @@
+/* The look of the Panelo dashboards. build_assets.py copies it into every dashboard (Dashboard > CSS). */
+/* Card text and surfaces come from the theme, so light and dark mode both work. */
+
+/* cards */
+.dashboard .dashboard-component-chart-holder {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(74, 96, 100, .18), 0 1px 3px rgba(16, 40, 44, .06);
+}
+.dashboard .dashboard-component-chart-holder .header-title { font-size: 16px; font-weight: 700; }
+.dashboard .dashboard-markdown .dashboard-component-chart-holder {
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* headline numbers */
+.dashboard .superset-legacy-chart-big-number .header-line { font-weight: 700; letter-spacing: -.02em; }
+.dashboard .superset-legacy-chart-big-number .subtitle-line { font-size: 13px !important; opacity: .8; }
+
+/* banner: what the page answers, the study, and the other dashboards */
+.pn-banner {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 176px;
+  padding: 24px 30px 0;
+  border-radius: 10px;
+  background: #10282C;
+  color: #A3BDBA;
+}
+.pn-banner h1 {
+  margin: 0 0 8px;
+  color: #FFF;
+  font: 800 30px/1.15 "Schibsted Grotesk", "Public Sans", sans-serif;
+}
+.pn-banner p { margin: 0 0 6px; max-width: 110ch; color: #E8F2F0; font-size: 15px; line-height: 1.45; }
+.pn-study { font-size: 13px; }
+.pn-tabs { display: flex; gap: 28px; margin-top: auto; }
+.pn-tab a {
+  display: block;
+  padding: 10px 0 11px;
+  border-bottom: 3px solid transparent;
+  color: #A3BDBA;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pn-tab a:hover, .pn-tab-on a { color: #FFF; }
+.pn-tab-on a { border-bottom-color: #C9EE63; }
+.pn-tab a:focus-visible { outline: 2px solid #C9EE63; outline-offset: 2px; }
+
+/* section headings */
+.pn-heading { padding: 14px 4px 0; }
+.pn-heading h2 { margin: 0 0 2px; font: 700 20px/1.2 "Schibsted Grotesk", "Public Sans", sans-serif; }
+.pn-heading p { margin: 0; opacity: .8; }

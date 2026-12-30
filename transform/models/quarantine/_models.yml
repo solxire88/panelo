@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rejected_records
+    description: The records that currently fail a rule (derived state; fix the config or the source and it clears).
+    columns:
+      - name: rejection_key
+        data_tests: [unique, not_null]
+      - name: rule_code
+        data_tests: [not_null]
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [block, warn]

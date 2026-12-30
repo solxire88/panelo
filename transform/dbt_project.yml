@@ -1,0 +1,38 @@
+name: survey_pipeline
+version: "0.1.0"
+config-version: 2
+profile: survey_pipeline
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false  # no telemetry from this project
+
+# Dates in survey configs are local dates in the deployment timezone (brief section 3). A response is
+# mapped with the config that was valid on the local date it was created.
+vars:
+  timezone: Europe/Paris
+
+# Schema names are exactly the ADR 0002 schemas (see macros/generate_schema_name.sql).
+models:
+  survey_pipeline:
+    +tags: ["fifteen_min"]   # the sensor-driven transform runs everything with this tag
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    core:
+      +schema: core
+      +materialized: table
+    quarantine:
+      +schema: quarantine
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table

@@ -1,0 +1,93 @@
+# Example second study (SC7): an in-home use test run in LimeSurvey. To use it, copy it to config/surveys/,
+# copy config/sources/examples/limesurvey_main.yml to config/sources/, and add the secret. All fictional.
+spec_version: 1
+survey_key: coffee_ihut_q2
+display_name: "Coffee in-home use test, Q2 (synthetic)"
+owner: "research-ops@halden-research.example"
+status: active
+regulated: true
+
+study:
+  study_key: hr_2026_002
+  client: "Brume Coffee Co."
+  category: coffee
+  methodology: monadic
+  target_completes: 200
+  products:
+    "A12": {brand: "Brume", variant: "Dark", benchmark: false}
+    "B34": {brand: "Alba", variant: "Classic", benchmark: true}
+
+source:
+  system: limesurvey
+  instance: limesurvey_main
+  survey_ids: ["482913"]           # the LimeSurvey survey id
+  ingest: pull
+  reconcile: daily
+  freshness_target_minutes: 20
+
+languages: [fr, en]
+
+screener:                          # question codes, option labels as LimeSurvey exports them (long)
+  consent_field: consent
+  consent_value: accepted
+  age_field: age_band
+  underage_values: [under_18]
+
+respondent:
+  identity_fields: [panelist_id]
+
+hidden_fields:                     # LimeSurvey hidden / equation questions, by code
+  panelist_id: PID
+  product_code: PROD
+
+scales:
+  hedonic_9:
+    min: 1
+    max: 9
+    labels:
+      9: ["like extremely", "j'aime extrêmement"]
+      5: ["neither like nor dislike", "ni j'aime ni je n'aime pas"]
+      1: ["dislike extremely", "je n'aime pas du tout"]
+      8: ["like very much", "j'aime beaucoup"]
+      7: ["like moderately", "j'aime modérément"]
+      6: ["like slightly", "j'aime légèrement"]
+      4: ["dislike slightly", "je n'aime pas légèrement"]
+      3: ["dislike moderately", "je n'aime pas modérément"]
+      2: ["dislike very much", "je n'aime pas beaucoup"]
+
+questions:
+  - key: consent
+    type: single_choice
+    position: 1
+    source_fields: [{id: CONSENT}]
+    options: {accepted: ["Yes", "Oui"], refused: ["No", "Non"]}
+    labels: [{from: 2026-01-01, en: "Do you agree to take part?", fr: "Acceptez-vous de participer ?"}]
+  - key: age_band
+    type: single_choice
+    position: 2
+    source_fields: [{id: AGE}]
+    options:
+      under_18: ["Under 18", "Moins de 18 ans"]
+      adult: ["18 or older", "18 ans ou plus"]
+    labels: [{from: 2026-01-01, en: "How old are you?", fr: "Quel âge avez-vous ?"}]
+  - key: overall_liking
+    type: hedonic
+    scale: hedonic_9
+    position: 3
+    source_fields: [{id: LIKING}]
+    labels: [{from: 2026-01-01, en: "Overall, how much did you like it?", fr: "Globalement, l'avez-vous aimé ?"}]
+  - key: comment
+    type: free_text
+    position: 4
+    source_fields: [{id: COMMENT}]
+    labels: [{from: 2026-01-01, en: "Anything else?", fr: "Autre chose ?"}]
+
+pii:
+  scan_free_text: true
+  fields: []
+
+reporting:
+  min_cell_size: 30
+retention:
+  raw_pii_days: 14
+  response_days: 730

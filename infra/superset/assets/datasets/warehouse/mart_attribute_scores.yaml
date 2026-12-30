@@ -1,0 +1,232 @@
+table_name: mart_attribute_scores
+main_dttm_col: null
+description: 'marts.mart_attribute_scores: additive counts and sums. Metrics are suppressed
+  under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 07f45019-afe8-5d0d-bfb9-b8d8900dd3ef
+metrics:
+- metric_name: mean_rating
+  verbose_name: Mean attribute rating
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then sum(rating_sum)::float / sum(n_rating)
+    end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: attribute_respondents
+  verbose_name: Ratings
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then sum(n_rating) end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: Taste
+  verbose_name: Taste
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then case when sum(n_rating) filter (where
+    attribute = 'taste') >= 30 then sum(rating_sum) filter (where attribute = 'taste')::float
+    / sum(n_rating) filter (where attribute = 'taste') end end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: Aftertaste
+  verbose_name: Aftertaste
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then case when sum(n_rating) filter (where
+    attribute = 'aftertaste') >= 30 then sum(rating_sum) filter (where attribute =
+    'aftertaste')::float / sum(n_rating) filter (where attribute = 'aftertaste') end
+    end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: Smoothness
+  verbose_name: Smoothness
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then case when sum(n_rating) filter (where
+    attribute = 'smoothness') >= 30 then sum(rating_sum) filter (where attribute =
+    'smoothness')::float / sum(n_rating) filter (where attribute = 'smoothness') end
+    end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: Aroma
+  verbose_name: Aroma
+  metric_type: null
+  expression: case when sum(n_rating) >= 30 then case when sum(n_rating) filter (where
+    attribute = 'aroma') >= 30 then sum(rating_sum) filter (where attribute = 'aroma')::float
+    / sum(n_rating) filter (where attribute = 'aroma') end end
+  description: Suppressed when n_rating sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: score_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: study_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_code
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_label
+  verbose_name: Product
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: sample_source
+  verbose_name: Sample source code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: attribute
+  verbose_name: Attribute code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_rating
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: rating_sum
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: rating_sumsq
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: sample_source_label
+  verbose_name: Sample source
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: case when sample_source ~ '^panel_' then 'Panel ' || upper(replace(substr(sample_source,
+    7), '_', ' ')) else initcap(replace(sample_source, '_', ' ')) end
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: attribute_label
+  verbose_name: Attribute
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: initcap(replace(attribute, '_', ' '))
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

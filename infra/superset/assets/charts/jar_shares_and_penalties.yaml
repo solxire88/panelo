@@ -1,0 +1,58 @@
+slice_name: JAR shares and penalties
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - product_label
+  - attribute_label
+  metrics:
+  - share_too_little_pct
+  - share_just_right_pct
+  - share_too_much_pct
+  - penalty_too_little
+  - penalty_too_much
+  - weighted_penalty_too_little
+  - weighted_penalty_too_much
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  order_desc: true
+  page_length: 0
+  include_search: false
+  show_cell_bars: true
+  color_pn: true
+  column_config:
+    share_too_little_pct:
+      showCellBars: false
+      horizontalAlign: right
+    share_just_right_pct:
+      showCellBars: true
+      horizontalAlign: right
+    share_too_much_pct:
+      showCellBars: false
+      horizontalAlign: right
+    penalty_too_little:
+      showCellBars: false
+      horizontalAlign: right
+    penalty_too_much:
+      showCellBars: false
+      horizontalAlign: right
+    weighted_penalty_too_little:
+      showCellBars: false
+      horizontalAlign: right
+    weighted_penalty_too_much:
+      showCellBars: false
+      horizontalAlign: right
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 6759356c-687c-5c1e-a4d3-61ff9311a374
+version: 1.0.0
+dataset_uuid: b500de15-caa8-5339-bedd-3ddd40bb526b

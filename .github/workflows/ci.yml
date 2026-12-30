@@ -1,0 +1,92 @@
+# Four required checks: lint, types, tests (with a real Postgres), compose config.
+# Secrets never come from the repository: the compose job generates throwaway ones.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"   # fail if uv.lock is out of date instead of silently relocking
+
+jobs:
+  lint:
+    name: lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: Survey configs are valid
+        run: uv run pipeline config validate
+
+  types:
+    name: types (mypy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run mypy
+
+  tests:
+    name: tests (pytest + Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_POSTGRES_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync
+      # Database tests skip silently when Postgres is unreachable, so prove it is reachable first.
+      - run: uv run python -c "import os, psycopg2; psycopg2.connect(host='127.0.0.1', user='postgres', password=os.environ['TEST_POSTGRES_PASSWORD']).close()"
+      - name: pytest
+        shell: bash   # adds pipefail, so a failing pytest fails the step despite the tee
+        run: uv run pytest -ra --cov --cov-report=term-missing | tee pytest.out
+      # A run where the database tests were skipped must not count as green.
+      - name: Database tests really ran
+        run: |
+          if grep -qi "skipped" pytest.out; then
+            echo "database tests were skipped: Postgres was not usable" >&2
+            exit 1
+          fi
+
+  compose:
+    name: compose config
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate throwaway secrets and validate docker-compose.yml
+        run: make config

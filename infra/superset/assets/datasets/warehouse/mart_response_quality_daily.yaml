@@ -1,0 +1,284 @@
+table_name: mart_response_quality_daily
+main_dttm_col: null
+description: 'marts.mart_response_quality_daily: additive counts and sums. Metrics
+  are suppressed under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 48189ae6-d266-5a03-9a46-6685d0d73cd1
+metrics:
+- metric_name: reportable_pct
+  verbose_name: Reportable, %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_reportable) / sum(n_responses)
+    end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: speeder_pct
+  verbose_name: Speeders, %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_speeder) / sum(n_responses)
+    end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: straightliner_pct
+  verbose_name: Straightliners, %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_straightliner) /
+    sum(n_responses) end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: partial_pct
+  verbose_name: Partial, %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_partial) / sum(n_responses)
+    end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: quality_responses
+  verbose_name: Responses
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then sum(n_responses) end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: bot_honeypot_pct
+  verbose_name: Bots (hidden field), %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_bot_honeypot) /
+    sum(n_responses) end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: bot_speed_pct
+  verbose_name: Bots (impossible speed), %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_bot_speed) / sum(n_responses)
+    end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: duplicate_pct
+  verbose_name: Repeat entries, %
+  metric_type: null
+  expression: case when sum(n_responses) >= 30 then 100.0 * sum(n_duplicate_superseded
+    + n_duplicate_payload) / sum(n_responses) end
+  description: Suppressed when n_responses sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: quality_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: quality_date
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: survey_key
+  verbose_name: Survey
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: source_system
+  verbose_name: Source
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_responses
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_reportable
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_bot_honeypot
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_bot_speed
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_speeder
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_straightliner
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_duplicate_superseded
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_duplicate_payload
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_partial
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_quarantined
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

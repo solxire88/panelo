@@ -1,0 +1,45 @@
+slice_name: Liking score distribution (% of respondents)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_bar
+  x_axis: product_label
+  metrics:
+  - liking_score_1_pct
+  - liking_score_2_pct
+  - liking_score_3_pct
+  - liking_score_4_pct
+  - liking_score_5_pct
+  - liking_score_6_pct
+  - liking_score_7_pct
+  - liking_score_8_pct
+  - liking_score_9_pct
+  groupby: []
+  orientation: horizontal
+  stack: Stack
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  show_value: false
+  y_axis_format: .0f
+  truncateYAxis: false
+  color_scheme: panelo_liking
+  sort_series_type: name
+  sort_series_ascending: true
+  rich_tooltip: true
+  x_axis_force_categorical: true
+  x_axis_sort_asc: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+  echart_options: '{"yAxis": {"inverse": true}, "xAxis": {"min": 0, "max": 100.01,
+    "interval": 25, "axisLabel": {"formatter": "{value}", "showMaxLabel": false}}}'
+query_context: null
+cache_timeout: null
+uuid: d8007bdd-731e-5219-aea6-2ddaf5c87525
+version: 1.0.0
+dataset_uuid: 258302fc-ea7e-5485-a224-98b4075ecef2

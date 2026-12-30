@@ -1,0 +1,25 @@
+[project]
+name = "pipeline-common"
+version = "0.1.0"
+description = "Shared config models, settings, database, hashing and logging for the survey pipeline."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "solxire88", email = "136970695+solxire88@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14,<2",
+    "psycopg2-binary>=2.9,<3",
+    "pydantic>=2.8,<3",
+    "pyyaml>=6,<7",
+    # Pinned below 2.1: 2.1 defaults postgresql:// to psycopg 3, which dagster-postgres 0.28 does not support.
+    "sqlalchemy>=2.0,<2.1",
+]
+
+[project.scripts]
+pipeline = "pipeline_common.config.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

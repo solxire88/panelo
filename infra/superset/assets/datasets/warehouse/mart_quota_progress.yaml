@@ -1,0 +1,143 @@
+table_name: mart_quota_progress
+main_dttm_col: null
+description: 'marts.mart_quota_progress: additive counts and sums. Metrics are suppressed
+  under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: a7d61a22-bbf5-56f1-9878-985f363acb5b
+metrics:
+- metric_name: quota_completes
+  verbose_name: Completes
+  metric_type: null
+  expression: case when sum(n_complete) >= 30 then sum(n_complete) end
+  description: Suppressed when n_complete sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: quota_target
+  verbose_name: Target
+  metric_type: null
+  expression: case when sum(n_complete) >= 30 then sum(target) end
+  description: Suppressed when n_complete sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: quota_share_pct
+  verbose_name: Share of target, %
+  metric_type: null
+  expression: case when sum(n_complete) >= 30 then 100.0 * sum(n_complete) / nullif(sum(target),
+    0) end
+  description: Suppressed when n_complete sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: quota_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: study_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: quota_cell
+  verbose_name: Quota cell code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: target
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_complete
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_complete_24h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: quota_cell_label
+  verbose_name: Respondent group
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: initcap(replace(regexp_replace(regexp_replace(quota_cell, '_([0-9]+)_([0-9]+)$',
+    ' \1-\2'), '_([0-9]+)p$', ' \1+'), '_', ' '))
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

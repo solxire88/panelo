@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: dim_question
+    description: >
+      One row per question wording era (SCD2 built from config history, ADR 0005). Grain = survey x question x
+      version. valid_to is exclusive, 9999-12-31 while current.
+    columns:
+      - name: question_version_key
+        data_tests: [unique, not_null]
+      - name: survey_key
+        data_tests: [not_null]
+      - name: question_key
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        data_tests: [not_null]
+
+  - name: dim_survey
+    description: One row per survey, from the latest loaded config.
+    columns:
+      - name: survey_key
+        data_tests: [unique, not_null]
+
+  - name: dim_product
+    description: One row per product in a study (blind code to brand), from the latest config.
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: product_code
+        data_tests: [not_null]
+
+  - name: dim_respondent
+    description: One row per pseudonymous respondent (keyed hash from the gate, never the identifier).
+    columns:
+      - name: respondent_key
+        data_tests: [unique, not_null]
+      - name: identity_basis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [panelist_id, anonymous]
+
+  - name: fact_response
+    description: One row per response (latest version) with its design cell. No identity columns.
+    columns:
+      - name: response_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_response_latest')
+                field: response_key
+      - name: survey_key
+        data_tests: [not_null]
+      - name: is_reportable
+        description: False when a flag listed in `quality.excluded_flags` applies; such responses stay in the facts but not in the marts.
+        data_tests: [not_null]
+      - name: respondent_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_respondent')
+                field: respondent_key
+
+  - name: fact_answer_text
+    description: >
+      One row per free-text answer of a response's latest version, with the redacted text only (Presidio, run by the
+      age and consent gate). Grain = response x question. An answer has no row until its redaction exists.
+    columns:
+      - name: answer_text_key
+        description: md5(response_key | question_key), the primary key.
+        data_tests: [unique, not_null]
+      - name: response_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_response_latest')
+                field: response_key
+      - name: question_key
+        data_tests: [not_null]
+      - name: answer_text
+        description: The comment with names, emails, phones, IBANs, cards and order numbers replaced by their type in angle brackets.
+        data_tests: [not_null]
+      - name: entity_counts
+        description: How many findings of each type were redacted (counts only).
+
+  - name: fact_answer
+    description: One row per answered question of a response's latest version. Grain = response x question.
+    columns:
+      - name: answer_key
+        description: md5(response_key | question_key), the primary key.
+        data_tests: [unique, not_null]
+      - name: question_version_key
+        description: The wording version valid on the local submission date (core.dim_question).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_question')
+                field: question_version_key
+      - name: response_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_response_latest')
+                field: response_key
+      - name: survey_key
+        data_tests: [not_null]
+      - name: question_key
+        data_tests: [not_null]
+      - name: answer_value_text
+        data_tests: [not_null]
+      - name: parse_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [mapped, text]

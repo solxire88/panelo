@@ -1,0 +1,89 @@
+# One row per response (latest version). Every column is declared: a column that appears or changes type
+# without this file changing fails the schema check.
+variables:
+  database:
+    default: warehouse
+dataset: warehouse/${var.database}/core/fact_response
+columns:
+  - name: response_key
+    data_type: text
+    checks:
+      - missing:
+      - duplicate:
+  - name: survey_key
+    data_type: text
+    checks:
+      - missing:
+  - name: study_key
+    data_type: text
+  - name: source_system
+    data_type: text
+    checks:
+      - missing:
+  - name: source_response_id
+    data_type: text
+  - name: respondent_key
+    data_type: text
+    checks:
+      - missing:
+      - invalid:
+          valid_format:
+            name: 64 hex characters
+            regex: '^[0-9a-f]{64}$'
+  - name: sample_source
+    data_type: text
+  - name: product_code
+    data_type: text
+  - name: quota_cell
+    data_type: text
+  - name: region
+    data_type: text
+    checks:
+      - invalid:
+          valid_format:
+            name: a region code, never a postcode
+            regex: '^(FR|BE)-[A-Z]{3}$|^unknown$'
+  - name: smoker_type
+    data_type: text
+  - name: is_qualified
+    data_type: boolean
+  - name: started_at
+    data_type: timestamp with time zone
+  - name: submitted_at
+    data_type: timestamp with time zone
+    checks:
+      - missing:
+  - name: submitted_date
+    data_type: date
+  - name: is_finished
+    data_type: boolean
+  - name: answered_count
+    data_type: bigint
+    checks:
+      - invalid:
+          valid_min: 0
+  - name: language
+    data_type: text
+  - name: device_type
+    data_type: text
+  - name: event_count
+    data_type: bigint
+  - name: first_received_at
+    data_type: timestamp with time zone
+  - name: last_received_at
+    data_type: timestamp with time zone
+  - name: duration_seconds
+    data_type: numeric
+    checks:
+      - invalid:
+          valid_min: 0
+  - name: quality_flags
+    data_type: ARRAY
+    checks:
+      - missing:
+  - name: is_reportable
+    data_type: boolean
+    checks:
+      - missing:
+checks:
+  - schema:

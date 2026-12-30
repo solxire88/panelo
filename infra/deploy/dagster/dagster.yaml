@@ -1,0 +1,43 @@
+# Dagster instance config, shared by the webserver, daemon and code location.
+# The password comes from DAGSTER_PG_PASSWORD, which with-secrets.sh fills from a secret file.
+
+telemetry:
+  enabled: false
+
+storage:
+  postgres:
+    postgres_db:
+      username: dagster
+      password:
+        env: DAGSTER_PG_PASSWORD
+      hostname: postgres
+      db_name: dagster
+      port: 5432
+
+# Runs wait in a queue. Only one run tagged queue=transform runs at a time (ADR 0004): the 15-minute
+# transform, the nightly build and erasure all carry this tag, so they never overlap.
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+  config:
+    max_concurrent_runs: 4
+    tag_concurrency_limits:
+      - key: queue
+        value: transform
+        limit: 1
+      - key: queue
+        value: pull   # a slow source never piles up overlapping pulls
+        limit: 1
+
+# Shared named volume, so the webserver can show logs of runs executed by the code location.
+compute_logs:
+  module: dagster.core.storage.local_compute_log_manager
+  class: LocalComputeLogManager
+  config:
+    base_dir: /opt/dagster/storage/compute_logs
+
+local_artifact_storage:
+  module: dagster.core.storage.root
+  class: LocalArtifactStorage
+  config:
+    base_dir: /opt/dagster/storage/artifacts

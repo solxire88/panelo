@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-11-29T00:10:19.531528+00:00",
+  "method": "POST",
+  "path": "/hooks/formbricks_main",
+  "headers": {
+    "host": "capture:8000",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "webhook-id": "4e1e206923a52428fb8a6fbc18f8827bb818c70b99ed499613cf69b7e01a35fa",
+    "webhook-timestamp": "1795911019",
+    "webhook-signature": "v1,VpMw6ydSu5C0MgSwrdcBfCTq2COIDsKPqMREaSq3n74=",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "user-agent": "node",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "883"
+  },
+  "body": "{\"webhookId\":\"cmx130odm000001tbooq004oi\",\"event\":\"responseUpdated\",\"data\":{\"id\":\"cmx131vb5000401tbai3b2icc\",\"createdAt\":\"2026-11-29T00:10:19.457Z\",\"updatedAt\":\"2026-11-29T00:10:19.506Z\",\"surveyId\":\"cmx12ysf2000b01qwlt4eh3rf\",\"displayId\":null,\"contact\":null,\"contactAttributes\":null,\"finished\":false,\"endingId\":null,\"data\":{\"consent\":\"accepted\",\"age_band\":\"Under 18\",\"panelist_id\":\"P-BE-000202\",\"sample_cell\":\"B\",\"smoker_type\":\"I smoke occasionally\",\"panel_source\":\"panel_be_b\"},\"variables\":{},\"ttc\":{},\"tags\":[],\"meta\":{\"userAgent\":{\"device\":\"desktop\"}},\"singleUseId\":null,\"language\":null,\"outcome\":null,\"dataByQuestionCode\":{\"q1\":\"accepted\",\"q2\":\"Under 18\",\"q3\":\"I smoke occasionally\",\"q4\":null,\"q5\":null,\"q6\":null,\"q7\":null},\"survey\":{\"title\":\"cig_product_test_q1\",\"type\":\"link\",\"status\":\"inProgress\",\"createdAt\":\"2026-11-29T00:07:55.742Z\",\"updatedAt\":\"2026-11-29T00:07:55.773Z\"}}}",
+  "body_sha256": "8eb42f98f6b086830e64d450b41d59b15e668540f41b6260fcde14182a061edf"
+}

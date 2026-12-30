@@ -1,0 +1,7 @@
+# Copy to config/sources/limesurvey_main.yml and fill in.
+instance: limesurvey_main
+system: limesurvey
+base_url: "https://limesurvey.example.org/index.php/admin/remotecontrol"   # RemoteControl must be JSON-RPC
+username: pipeline_readonly          # a user with read-only permission on the surveys
+password_secret: limesurvey_api_password
+timezone: Europe/Paris               # the timezone of the LimeSurvey server's dates

@@ -1,0 +1,36 @@
+slice_name: Screened and completed by week
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_bar
+  x_axis: field_date
+  metrics:
+  - screened
+  - completes
+  groupby: []
+  orientation: vertical
+  stack: null
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  show_value: false
+  y_axis_format: ',d'
+  truncateYAxis: false
+  color_scheme: panelo
+  sort_series_type: name
+  sort_series_ascending: false
+  rich_tooltip: true
+  time_grain_sqla: P1W
+  x_axis_time_format: '%d %b'
+  xAxisLabelInterval: auto
+  echart_options: '{}'
+query_context: null
+cache_timeout: null
+uuid: 36c8932a-dd39-582f-a71d-21275bacb65d
+version: 1.0.0
+dataset_uuid: ec62d563-b726-58c6-b203-aa11f3771add

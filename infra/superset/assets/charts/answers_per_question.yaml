@@ -1,0 +1,36 @@
+slice_name: Answers per question
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_bar
+  x_axis: question_label
+  metrics:
+  - question_answered
+  groupby: []
+  orientation: horizontal
+  stack: null
+  show_legend: false
+  legendOrientation: top
+  legendType: plain
+  show_value: true
+  y_axis_format: ',d'
+  truncateYAxis: false
+  color_scheme: panelo
+  sort_series_type: name
+  sort_series_ascending: true
+  rich_tooltip: true
+  x_axis_force_categorical: true
+  x_axis_sort_asc: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+  echart_options: '{"yAxis": {"inverse": true}}'
+query_context: null
+cache_timeout: null
+uuid: 619421f5-f31d-5245-9468-ac474e0640e9
+version: 1.0.0
+dataset_uuid: 1f1b6322-4db1-56be-962d-3ba9b6355c76

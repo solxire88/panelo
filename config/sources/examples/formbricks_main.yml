@@ -1,0 +1,5 @@
+# Only needed for the daily reconciliation of missed webhooks.
+instance: formbricks_main
+system: formbricks
+base_url: "https://formbricks.example.org"
+api_key_secret: formbricks_api_key

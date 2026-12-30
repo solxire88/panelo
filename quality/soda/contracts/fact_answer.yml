@@ -1,0 +1,55 @@
+# One row per answered question of a response's latest version (free text is not here: see fact_answer_text).
+variables:
+  database:
+    default: warehouse
+dataset: warehouse/${var.database}/core/fact_answer
+columns:
+  - name: answer_key
+    data_type: text
+    checks:
+      - missing:
+      - duplicate:
+  - name: question_version_key
+    data_type: text
+    checks:
+      - missing:
+  - name: submitted_date
+    data_type: date
+    checks:
+      - missing:
+  - name: response_key
+    data_type: text
+    checks:
+      - missing:
+  - name: survey_key
+    data_type: text
+    checks:
+      - missing:
+  - name: question_key
+    data_type: text
+    checks:
+      - missing:
+  - name: question_type
+    data_type: text
+    checks:
+      - invalid:
+          invalid_values: [free_text]
+  - name: metric
+    data_type: text
+  - name: answer_value_text
+    data_type: text
+  - name: answer_value_numeric
+    data_type: numeric
+  - name: parse_status
+    data_type: text
+    checks:
+      - invalid:
+          valid_values: [mapped, text]
+  - name: response_is_finished
+    data_type: boolean
+  - name: answered_at
+    data_type: timestamp with time zone
+  - name: event_id
+    data_type: bigint
+checks:
+  - schema:

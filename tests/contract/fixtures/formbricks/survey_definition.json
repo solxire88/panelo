@@ -1,0 +1,700 @@
+{
+  "id": "cmx12ysf2000b01qwlt4eh3rf",
+  "createdAt": "2026-11-29T00:07:55.742Z",
+  "updatedAt": "2026-11-29T00:07:55.773Z",
+  "name": "cig_product_test_q1",
+  "type": "link",
+  "workspaceId": "cmx12vl9o000101qwu9qula8z",
+  "createdBy": null,
+  "status": "inProgress",
+  "welcomeCard": {
+    "enabled": false,
+    "timeToFinish": true,
+    "showResponseCount": false
+  },
+  "questions": [
+    {
+      "id": "consent",
+      "code": "q1",
+      "type": "consent",
+      "label": {
+        "default": "I agree to take part"
+      },
+      "headline": {
+        "default": "This study is for adult smokers only. Your answers are used for market research and handled under GDPR. Do you agree to take part?"
+      },
+      "required": true
+    },
+    {
+      "id": "age_band",
+      "code": "q2",
+      "type": "multipleChoiceSingle",
+      "choices": [
+        {
+          "id": "age_u18",
+          "code": "1",
+          "label": {
+            "default": "Under 18"
+          }
+        },
+        {
+          "id": "age_18_24",
+          "code": "2",
+          "label": {
+            "default": "18-24"
+          }
+        },
+        {
+          "id": "age_25_34",
+          "code": "3",
+          "label": {
+            "default": "25-34"
+          }
+        },
+        {
+          "id": "age_35_44",
+          "code": "4",
+          "label": {
+            "default": "35-44"
+          }
+        },
+        {
+          "id": "age_45_54",
+          "code": "5",
+          "label": {
+            "default": "45-54"
+          }
+        },
+        {
+          "id": "age_55p",
+          "code": "6",
+          "label": {
+            "default": "55 or older"
+          }
+        }
+      ],
+      "headline": {
+        "default": "Which age band are you in?"
+      },
+      "required": true,
+      "shuffleOption": "none"
+    },
+    {
+      "id": "smoker_type",
+      "code": "q3",
+      "type": "multipleChoiceSingle",
+      "choices": [
+        {
+          "id": "sm_daily",
+          "code": "1",
+          "label": {
+            "default": "I smoke every day"
+          }
+        },
+        {
+          "id": "sm_occasional",
+          "code": "2",
+          "label": {
+            "default": "I smoke occasionally"
+          }
+        },
+        {
+          "id": "sm_former",
+          "code": "3",
+          "label": {
+            "default": "I used to smoke"
+          }
+        },
+        {
+          "id": "sm_never",
+          "code": "4",
+          "label": {
+            "default": "I have never smoked"
+          }
+        }
+      ],
+      "headline": {
+        "default": "Which best describes you?"
+      },
+      "required": true,
+      "shuffleOption": "none"
+    },
+    {
+      "id": "overall_liking",
+      "code": "q4",
+      "type": "multipleChoiceSingle",
+      "choices": [
+        {
+          "id": "lk_9",
+          "code": "1",
+          "label": {
+            "default": "Like extremely"
+          }
+        },
+        {
+          "id": "lk_8",
+          "code": "2",
+          "label": {
+            "default": "Like very much"
+          }
+        },
+        {
+          "id": "lk_7",
+          "code": "3",
+          "label": {
+            "default": "Like moderately"
+          }
+        },
+        {
+          "id": "lk_6",
+          "code": "4",
+          "label": {
+            "default": "Like slightly"
+          }
+        },
+        {
+          "id": "lk_5",
+          "code": "5",
+          "label": {
+            "default": "Neither like nor dislike"
+          }
+        },
+        {
+          "id": "lk_4",
+          "code": "6",
+          "label": {
+            "default": "Dislike slightly"
+          }
+        },
+        {
+          "id": "lk_3",
+          "code": "7",
+          "label": {
+            "default": "Dislike moderately"
+          }
+        },
+        {
+          "id": "lk_2",
+          "code": "8",
+          "label": {
+            "default": "Dislike very much"
+          }
+        },
+        {
+          "id": "lk_1",
+          "code": "9",
+          "label": {
+            "default": "Dislike extremely"
+          }
+        }
+      ],
+      "headline": {
+        "default": "Overall, how much did you like or dislike the product you tested?"
+      },
+      "required": true,
+      "shuffleOption": "none"
+    },
+    {
+      "id": "jar_strength",
+      "code": "q5",
+      "type": "multipleChoiceSingle",
+      "choices": [
+        {
+          "id": "jar_1",
+          "code": "1",
+          "label": {
+            "default": "Much too weak"
+          }
+        },
+        {
+          "id": "jar_2",
+          "code": "2",
+          "label": {
+            "default": "Somewhat too weak"
+          }
+        },
+        {
+          "id": "jar_3",
+          "code": "3",
+          "label": {
+            "default": "Just about right"
+          }
+        },
+        {
+          "id": "jar_4",
+          "code": "4",
+          "label": {
+            "default": "Somewhat too strong"
+          }
+        },
+        {
+          "id": "jar_5",
+          "code": "5",
+          "label": {
+            "default": "Much too strong"
+          }
+        }
+      ],
+      "headline": {
+        "default": "The strength of the taste was:"
+      },
+      "required": true,
+      "shuffleOption": "none"
+    },
+    {
+      "id": "purchase_intent",
+      "code": "q6",
+      "type": "multipleChoiceSingle",
+      "choices": [
+        {
+          "id": "pi_5",
+          "code": "1",
+          "label": {
+            "default": "Definitely would buy"
+          }
+        },
+        {
+          "id": "pi_4",
+          "code": "2",
+          "label": {
+            "default": "Probably would buy"
+          }
+        },
+        {
+          "id": "pi_3",
+          "code": "3",
+          "label": {
+            "default": "Might or might not buy"
+          }
+        },
+        {
+          "id": "pi_2",
+          "code": "4",
+          "label": {
+            "default": "Probably would not buy"
+          }
+        },
+        {
+          "id": "pi_1",
+          "code": "5",
+          "label": {
+            "default": "Definitely would not buy"
+          }
+        }
+      ],
+      "headline": {
+        "default": "If this product were available, how likely would you be to buy it?"
+      },
+      "required": true,
+      "shuffleOption": "none"
+    },
+    {
+      "id": "comment",
+      "code": "q7",
+      "type": "openText",
+      "headline": {
+        "default": "Anything else you want to tell us about this product?"
+      },
+      "required": false,
+      "charLimit": {
+        "enabled": false
+      },
+      "inputType": "text",
+      "placeholder": {
+        "default": "Type your answer here"
+      },
+      "insightsEnabled": false
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b0c109fdf73a8f3176485cd5",
+      "name": "Consent",
+      "elements": [
+        {
+          "id": "consent",
+          "code": "q1",
+          "type": "consent",
+          "label": {
+            "default": "I agree to take part"
+          },
+          "headline": {
+            "default": "This study is for adult smokers only. Your answers are used for market research and handled under GDPR. Do you agree to take part?"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "b166d623cae43d32462da9db",
+      "name": "Screener",
+      "elements": [
+        {
+          "id": "age_band",
+          "code": "q2",
+          "type": "multipleChoiceSingle",
+          "choices": [
+            {
+              "id": "age_u18",
+              "code": "1",
+              "label": {
+                "default": "Under 18"
+              }
+            },
+            {
+              "id": "age_18_24",
+              "code": "2",
+              "label": {
+                "default": "18-24"
+              }
+            },
+            {
+              "id": "age_25_34",
+              "code": "3",
+              "label": {
+                "default": "25-34"
+              }
+            },
+            {
+              "id": "age_35_44",
+              "code": "4",
+              "label": {
+                "default": "35-44"
+              }
+            },
+            {
+              "id": "age_45_54",
+              "code": "5",
+              "label": {
+                "default": "45-54"
+              }
+            },
+            {
+              "id": "age_55p",
+              "code": "6",
+              "label": {
+                "default": "55 or older"
+              }
+            }
+          ],
+          "headline": {
+            "default": "Which age band are you in?"
+          },
+          "required": true,
+          "shuffleOption": "none"
+        },
+        {
+          "id": "smoker_type",
+          "code": "q3",
+          "type": "multipleChoiceSingle",
+          "choices": [
+            {
+              "id": "sm_daily",
+              "code": "1",
+              "label": {
+                "default": "I smoke every day"
+              }
+            },
+            {
+              "id": "sm_occasional",
+              "code": "2",
+              "label": {
+                "default": "I smoke occasionally"
+              }
+            },
+            {
+              "id": "sm_former",
+              "code": "3",
+              "label": {
+                "default": "I used to smoke"
+              }
+            },
+            {
+              "id": "sm_never",
+              "code": "4",
+              "label": {
+                "default": "I have never smoked"
+              }
+            }
+          ],
+          "headline": {
+            "default": "Which best describes you?"
+          },
+          "required": true,
+          "shuffleOption": "none"
+        }
+      ]
+    },
+    {
+      "id": "b685005816a304cb08341c1c",
+      "name": "Overall liking",
+      "elements": [
+        {
+          "id": "overall_liking",
+          "code": "q4",
+          "type": "multipleChoiceSingle",
+          "choices": [
+            {
+              "id": "lk_9",
+              "code": "1",
+              "label": {
+                "default": "Like extremely"
+              }
+            },
+            {
+              "id": "lk_8",
+              "code": "2",
+              "label": {
+                "default": "Like very much"
+              }
+            },
+            {
+              "id": "lk_7",
+              "code": "3",
+              "label": {
+                "default": "Like moderately"
+              }
+            },
+            {
+              "id": "lk_6",
+              "code": "4",
+              "label": {
+                "default": "Like slightly"
+              }
+            },
+            {
+              "id": "lk_5",
+              "code": "5",
+              "label": {
+                "default": "Neither like nor dislike"
+              }
+            },
+            {
+              "id": "lk_4",
+              "code": "6",
+              "label": {
+                "default": "Dislike slightly"
+              }
+            },
+            {
+              "id": "lk_3",
+              "code": "7",
+              "label": {
+                "default": "Dislike moderately"
+              }
+            },
+            {
+              "id": "lk_2",
+              "code": "8",
+              "label": {
+                "default": "Dislike very much"
+              }
+            },
+            {
+              "id": "lk_1",
+              "code": "9",
+              "label": {
+                "default": "Dislike extremely"
+              }
+            }
+          ],
+          "headline": {
+            "default": "Overall, how much did you like or dislike the product you tested?"
+          },
+          "required": true,
+          "shuffleOption": "none"
+        }
+      ]
+    },
+    {
+      "id": "be2d95cd11eb55d3c3425ddd",
+      "name": "Just about right",
+      "elements": [
+        {
+          "id": "jar_strength",
+          "code": "q5",
+          "type": "multipleChoiceSingle",
+          "choices": [
+            {
+              "id": "jar_1",
+              "code": "1",
+              "label": {
+                "default": "Much too weak"
+              }
+            },
+            {
+              "id": "jar_2",
+              "code": "2",
+              "label": {
+                "default": "Somewhat too weak"
+              }
+            },
+            {
+              "id": "jar_3",
+              "code": "3",
+              "label": {
+                "default": "Just about right"
+              }
+            },
+            {
+              "id": "jar_4",
+              "code": "4",
+              "label": {
+                "default": "Somewhat too strong"
+              }
+            },
+            {
+              "id": "jar_5",
+              "code": "5",
+              "label": {
+                "default": "Much too strong"
+              }
+            }
+          ],
+          "headline": {
+            "default": "The strength of the taste was:"
+          },
+          "required": true,
+          "shuffleOption": "none"
+        }
+      ]
+    },
+    {
+      "id": "b49a36e77cabd002eafbe959",
+      "name": "Purchase intent",
+      "elements": [
+        {
+          "id": "purchase_intent",
+          "code": "q6",
+          "type": "multipleChoiceSingle",
+          "choices": [
+            {
+              "id": "pi_5",
+              "code": "1",
+              "label": {
+                "default": "Definitely would buy"
+              }
+            },
+            {
+              "id": "pi_4",
+              "code": "2",
+              "label": {
+                "default": "Probably would buy"
+              }
+            },
+            {
+              "id": "pi_3",
+              "code": "3",
+              "label": {
+                "default": "Might or might not buy"
+              }
+            },
+            {
+              "id": "pi_2",
+              "code": "4",
+              "label": {
+                "default": "Probably would not buy"
+              }
+            },
+            {
+              "id": "pi_1",
+              "code": "5",
+              "label": {
+                "default": "Definitely would not buy"
+              }
+            }
+          ],
+          "headline": {
+            "default": "If this product were available, how likely would you be to buy it?"
+          },
+          "required": true,
+          "shuffleOption": "none"
+        }
+      ]
+    },
+    {
+      "id": "bf0134d1000f1e22e0530d5c",
+      "name": "Comment",
+      "elements": [
+        {
+          "id": "comment",
+          "code": "q7",
+          "type": "openText",
+          "headline": {
+            "default": "Anything else you want to tell us about this product?"
+          },
+          "required": false,
+          "charLimit": {
+            "enabled": false
+          },
+          "inputType": "text",
+          "placeholder": {
+            "default": "Type your answer here"
+          },
+          "insightsEnabled": false
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "bfb78a8dae5a94b73ce4a716",
+      "type": "endScreen",
+      "headline": {
+        "default": "Thank you for taking part."
+      }
+    }
+  ],
+  "displayOption": "displayOnce",
+  "recontactDays": null,
+  "displayLimit": null,
+  "autoClose": null,
+  "keepEndingCardOpen": false,
+  "delay": 0,
+  "displayPercentage": null,
+  "showConditions": null,
+  "startLogic": null,
+  "autoComplete": null,
+  "publishOn": null,
+  "closeOn": null,
+  "archivedAt": null,
+  "isVerifyEmailEnabled": false,
+  "isBackButtonHidden": false,
+  "isAutoProgressingEnabled": false,
+  "isCaptureIpEnabled": false,
+  "isAnonymizeResponsesEnabled": false,
+  "redirectUrl": null,
+  "workspaceOverwrites": null,
+  "styling": null,
+  "surveyClosedMessage": null,
+  "singleUse": {
+    "enabled": false,
+    "isEncrypted": true
+  },
+  "pin": null,
+  "showLanguageSwitch": null,
+  "autoSelectLanguage": null,
+  "recaptcha": {
+    "enabled": false,
+    "threshold": 0.1
+  },
+  "metadata": {},
+  "customHeadScripts": null,
+  "customHeadScriptsMode": "add",
+  "languages": [],
+  "triggers": [],
+  "segment": null,
+  "followUps": [],
+  "slug": null,
+  "variables": [],
+  "hiddenFields": {
+    "enabled": true,
+    "fieldIds": [
+      "panelist_id",
+      "panel_source",
+      "sample_cell"
+    ]
+  },
+  "projectOverwrites": null,
+  "environmentId": "cmx12vl9o000101qwu9qula8z"
+}

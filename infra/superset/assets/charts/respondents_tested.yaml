@@ -1,0 +1,20 @@
+slice_name: Respondents tested
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: big_number_total
+  metric: respondents
+  subtitle: gave an overall liking score
+  header_font_size: 0.4
+  subtitle_font_size: 0.15
+  y_axis_format: ',d'
+query_context: null
+cache_timeout: null
+uuid: 8a6dfda3-2076-5940-8785-892163b0c980
+version: 1.0.0
+dataset_uuid: 258302fc-ea7e-5485-a224-98b4075ecef2

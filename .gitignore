@@ -1,0 +1,54 @@
+# --- Secrets: one file per secret, never committed. Only *.example files are tracked.
+secrets/*
+!secrets/*.example
+.env
+.env.*
+!.env.example
+*.age
+*.pem
+*.key
+
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# --- Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- dbt (compiled SQL may contain values; never commit it)
+transform/target/
+transform/logs/
+transform/dbt_packages/
+transform/logs/
+
+# --- Dagster local state
+.dagster/
+dagster_home/
+
+# --- Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Formbricks recorder (task 6): local env and raw captures
+scripts/formbricks-recorder/.env
+scripts/formbricks-recorder/captured/
+
+# Playwright MCP scratch output
+.playwright-mcp/
+scripts/formbricks-recorder/state.json
+transform/.user.yml
+
+# database backups
+backups/

@@ -1,0 +1,327 @@
+# Core services. Start with `make up` (creates missing secrets, builds, waits until all are healthy).
+# Everything is published on 127.0.0.1 only; Caddy is the single entry point for the web UIs.
+
+name: survey-pipeline
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "5"
+
+x-dagster: &dagster-service
+  image: survey-pipeline/dagster:dev
+  restart: unless-stopped
+  environment:
+    DAGSTER_PG_PASSWORD_FILE: /run/secrets/dagster_db_password
+  secrets: [dagster_db_password]
+  volumes:
+    - dagster_storage:/opt/dagster/storage
+  logging: *default-logging
+
+services:
+  postgres:
+    image: postgres:17.12
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_superuser
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+    secrets: [postgres_superuser, dagster_db_password, superset_db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d warehouse"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    mem_limit: 1g
+    logging: *default-logging
+
+  migrate:
+    # One-shot: applies db/migrations as the Postgres superuser (an operator tool, not an application),
+    # creates the application roles and schemas, then exits. Re-running it is safe.
+    build:
+      context: .
+      dockerfile: infra/deploy/migrate/Dockerfile
+    image: survey-pipeline/migrate:dev
+    restart: "no"
+    environment:
+      DB_HOST: postgres
+      DB_NAME: warehouse
+      DB_PASSWORD_FILE: /run/secrets/postgres_superuser
+    secrets: [postgres_superuser, ingest_rw_password, transform_rw_password, bi_ro_password, privacy_admin_password, health_ro_password]
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: 256m
+    logging: *default-logging
+
+  config-load:
+    # One-shot: validates config/surveys and loads it into the meta tables dbt reads, as transform_rw.
+    # Safe to repeat: an unchanged config adds nothing.
+    image: survey-pipeline/migrate:dev
+    restart: "no"
+    entrypoint: ["pipeline", "config", "load", "--dir", "/app/config/surveys"]
+    environment:
+      DB_HOST: postgres
+      DB_USER: transform_rw
+      DB_PASSWORD_FILE: /run/secrets/transform_rw_password
+    secrets: [transform_rw_password]
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    mem_limit: 256m
+    logging: *default-logging
+
+  receiver:
+    # Accepts signed webhooks at /hooks/<instance> and appends them to raw.response_event as ingest_rw
+    # (insert only). Reached through Caddy on HOOKS_HOST; no port is published.
+    build:
+      context: .
+      dockerfile: infra/deploy/receiver/Dockerfile
+    image: survey-pipeline/receiver:dev
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_NAME: warehouse
+      # <instance>=<system>. google_forms instances need secrets/<instance>_webhook_secret; file instances
+      # take CSV/XLSX at /upload/<instance> (behind Caddy's basic auth).
+      RECEIVER_SOURCES: formbricks_main=formbricks,google_forms_main=google_forms,file_main=file
+    secrets: [ingest_rw_password, formbricks_main_webhook_secret, google_forms_main_webhook_secret]
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    mem_limit: 256m
+    logging: *default-logging
+
+  health-app:
+    # Read-only pages over the run, health and alert tables, as health_ro. Reached through Caddy (basic auth).
+    build:
+      context: .
+      dockerfile: infra/deploy/health/Dockerfile
+    image: survey-pipeline/health:dev
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_NAME: warehouse
+    secrets: [health_ro_password]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    mem_limit: 256m
+    logging: *default-logging
+
+  dagster-code:
+    <<: *dagster-service
+    # Runs the transform jobs, so it holds the transform_rw login (dbt reads DBT_PASSWORD, which
+    # with-secrets.sh fills from the secret file) and the dbt project baked into the image.
+    environment:
+      DAGSTER_PG_PASSWORD_FILE: /run/secrets/dagster_db_password
+      DBT_PASSWORD_FILE: /run/secrets/transform_rw_password
+      DBT_HOST: postgres
+      DBT_USER: transform_rw
+      DBT_DBNAME: warehouse
+      # alerting: a Slack webhook URL in secrets/sources/slack_webhook and/or SMTP; HEARTBEAT_URL is pinged hourly
+      ALERT_SLACK_WEBHOOK_PATH: /run/source-secrets/slack_webhook
+      ALERT_SMTP_HOST: ${ALERT_SMTP_HOST:-}
+      ALERT_SMTP_PORT: ${ALERT_SMTP_PORT:-587}
+      ALERT_SMTP_USER: ${ALERT_SMTP_USER:-}
+      ALERT_SMTP_PASSWORD_PATH: /run/source-secrets/smtp_password
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      HEARTBEAT_URL: ${HEARTBEAT_URL:-}
+      SECRETS_DIR: /run/source-secrets  # one file per source credential, named in config/sources/*.yml
+    secrets: [dagster_db_password, transform_rw_password, privacy_admin_password, hmac_key_v1, ingest_rw_password]
+    volumes:
+      - dagster_storage:/opt/dagster/storage
+      # onboarding a pulled source changes only these two folders (SC7), no rebuild and no compose edit
+      - ./config/sources:/app/config/sources:ro
+      - ./secrets/sources:/run/source-secrets:ro
+    build:
+      context: .
+      dockerfile: infra/deploy/dagster/Dockerfile
+    command: ["dagster", "api", "grpc", "--host", "0.0.0.0", "--port", "4266", "--module-name", "orchestration.definitions"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}  # the warehouse schema must exist first
+      config-load: {condition: service_completed_successfully}  # dbt reads the meta config tables
+    healthcheck:
+      test: ["CMD", "dagster", "api", "grpc-health-check", "--port", "4266"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    mem_limit: 1536m  # the gate loads two spaCy models (about 360 MB) on top of Dagster and dbt
+
+  dagster-webserver:
+    <<: *dagster-service
+    command: ["dagster-webserver", "--host", "0.0.0.0", "--port", "3000", "--workspace", "/opt/dagster/home/workspace.yaml"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      dagster-code: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:3000/server_info', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    mem_limit: 512m
+
+  dagster-daemon:
+    <<: *dagster-service
+    command: ["dagster-daemon", "run", "--workspace", "/opt/dagster/home/workspace.yaml"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      dagster-code: {condition: service_healthy}
+    healthcheck:
+      # Health checks do not pass through the entrypoint, so wrap the command to load the DB password.
+      test: ["CMD", "/usr/local/bin/with-secrets.sh", "dagster-daemon", "liveness-check"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    mem_limit: 512m
+
+  superset-init:
+    build:
+      context: .
+      dockerfile: infra/deploy/superset/Dockerfile
+    image: survey-pipeline/superset:dev
+    restart: "no"
+    environment: &superset-env
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    command:
+      - bash
+      - -c
+      - |
+        set -euo pipefail
+        superset db upgrade
+        if ! superset fab list-users | grep -q 'username:admin'; then
+          superset fab create-admin --username admin --firstname Admin --lastname User \
+            --email admin@localhost --password "$$(cat /run/secrets/superset_admin_password)"
+        fi
+        superset init
+        # connect the warehouse as bi_ro and import the dashboard from infra/superset/assets
+        bash /app/bi/superset/bootstrap.sh
+    secrets: [superset_secret_key, superset_db_password, superset_admin_password, bi_ro_password]
+    volumes:
+      - ./infra/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+      - ./infra/superset:/app/bi/superset:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}  # bi_ro must exist
+    mem_limit: 1g
+    logging: *default-logging
+
+  superset:
+    image: survey-pipeline/superset:dev
+    restart: unless-stopped
+    environment:
+      <<: *superset-env
+      SERVER_WORKER_AMOUNT: "2"
+    command: ["/usr/bin/run-server.sh"]
+    secrets: [superset_secret_key, superset_db_password]
+    volumes:
+      - ./infra/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      superset-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8088/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    mem_limit: 1536m
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      CADDY_SCHEME: ${CADDY_SCHEME-http://}
+      DAGSTER_HOST: ${DAGSTER_HOST:-dagster.localhost}
+      SUPERSET_HOST: ${SUPERSET_HOST:-superset.localhost}
+      HOOKS_HOST: ${HOOKS_HOST:-hooks.localhost}
+      HEALTH_HOST: ${HEALTH_HOST:-health.localhost}
+    secrets: [caddy_basic_auth_hash]
+    volumes:
+      - ./infra/deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "127.0.0.1:${CADDY_HTTP_PORT:-8080}:80"
+    depends_on:
+      dagster-webserver: {condition: service_healthy}
+      superset: {condition: service_healthy}
+      health-app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    mem_limit: 128m
+    logging: *default-logging
+
+secrets:
+  postgres_superuser:
+    file: ./secrets/postgres_superuser
+  dagster_db_password:
+    file: ./secrets/dagster_db_password
+  superset_db_password:
+    file: ./secrets/superset_db_password
+  superset_secret_key:
+    file: ./secrets/superset_secret_key
+  ingest_rw_password:
+    file: ./secrets/ingest_rw_password
+  formbricks_main_webhook_secret:
+    file: ./secrets/formbricks_main_webhook_secret
+  google_forms_main_webhook_secret:
+    file: ./secrets/google_forms_main_webhook_secret
+  transform_rw_password:
+    file: ./secrets/transform_rw_password
+  privacy_admin_password:
+    file: ./secrets/privacy_admin_password
+  hmac_key_v1:
+    file: ./secrets/hmac_key_v1
+  bi_ro_password:
+    file: ./secrets/bi_ro_password
+  health_ro_password:
+    file: ./secrets/health_ro_password
+  superset_admin_password:
+    file: ./secrets/superset_admin_password
+  caddy_basic_auth_hash:
+    file: ./secrets/caddy_basic_auth_hash
+
+volumes:
+  pgdata:
+  dagster_storage:
+  superset_home:
+  caddy_data:
+  caddy_config:

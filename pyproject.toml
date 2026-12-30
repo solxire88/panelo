@@ -1,0 +1,97 @@
+[project]
+name = "survey-pipeline"
+version = "0.0.0"
+description = "Config-driven survey feedback pipeline: webhooks to pseudonymized, analysis-ready data."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pipeline-common", "orchestration", "generator", "receiver", "privacy", "connectors", "health"]
+
+[tool.uv]
+# The root is a workspace container, not a distributable package.
+package = false
+
+[tool.uv.workspace]
+members = ["apps/*", "packages/*"]
+
+[tool.uv.sources]
+pipeline-common = { workspace = true }
+orchestration = { workspace = true }
+generator = { workspace = true }
+receiver = { workspace = true }
+privacy = { workspace = true }
+connectors = { workspace = true }
+health = { workspace = true }
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["apps/*/src", "packages/*/src"]
+
+[tool.ruff.lint]
+# `ruff format` wraps code at 100 columns; comments and docstrings are prose and are not wrapped by hand.
+ignore = ["E501"]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "B",        # bugbear
+  "UP",       # pyupgrade
+  "SIM",      # simplify
+  "C4",       # comprehensions
+  "N",        # pep8-naming
+  "S",        # bandit (security)
+  "PT",       # pytest style
+  "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S608", "E501"]  # assert is pytest; test SQL is literal and long
+"tests/support/**" = ["S101", "S608", "E501"]  # test helpers, same rules as tests
+"scripts/**" = ["S101", "E501"]
+"infra/superset/**" = ["E501"]  # a generator full of long literal specs
+"db/**" = ["E501"]  # migrations are literal SQL  # one-off developer scripts, not shipped code
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["apps/*/src", "packages/*/src"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["openpyxl", "openpyxl.*", "psycopg2", "psycopg2.*", "soda_core", "soda_core.*", "openpyxl", "presidio_analyzer", "presidio_analyzer.*", "presidio_anonymizer", "presidio_anonymizer.*", "google", "google.*"]
+ignore_missing_imports = true  # these ship no type information
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["apps", "packages", "tests"]
+pythonpath = ["."]  # lets tests import tests.support/
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers", "--strict-config"]
+filterwarnings = [
+  "ignore:AssetExecutionContext.op is deprecated:DeprecationWarning",  # inside dagster-dbt 0.28
+]
+markers = [
+  "slow: excluded from the pre-commit fast subset",
+  "db: needs a reachable Postgres (make up); skipped with a message if there is none, excluded from pre-commit",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["pipeline_common", "orchestration", "generator", "receiver", "privacy", "connectors", "health"]
+
+[dependency-groups]
+dev = [
+    # dbt-core 1.11 needs pathspec<0.13 and mypy 2.x needs pathspec>=1.0, so mypy stays on 1.x
+    "mypy>=1.19,<2",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "types-pyyaml>=6",
+    "httpx2>=2.16",  # Starlette's TestClient prefers it over httpx
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "types-openpyxl>=3.1.5.20261223",
+    "jsonschema>=4.20",
+    "types-jsonschema>=4.26.0.20261224",
+]

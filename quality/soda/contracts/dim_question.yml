@@ -1,0 +1,51 @@
+# One row per question wording era (core.dim_question).
+variables:
+  database:
+    default: warehouse
+dataset: warehouse/${var.database}/core/dim_question
+columns:
+  - name: question_version_key
+    data_type: text
+    checks:
+      - missing:
+      - duplicate:
+  - name: survey_key
+    data_type: text
+    checks:
+      - missing:
+  - name: question_key
+    data_type: text
+    checks:
+      - missing:
+  - name: version_no
+    data_type: integer
+  - name: valid_from
+    data_type: date
+    checks:
+      - missing:
+  - name: valid_to
+    data_type: date
+    checks:
+      - missing:
+  - name: is_current
+    data_type: boolean
+  - name: question_type
+    data_type: text
+  - name: metric
+    data_type: text
+  - name: scale_key
+    data_type: text
+  - name: attribute
+    data_type: text
+  - name: position
+    data_type: integer
+  - name: is_conditional
+    data_type: boolean
+  - name: label_en
+    data_type: text
+  - name: label_fr
+    data_type: text
+  - name: comparability_group
+    data_type: text
+checks:
+  - schema:

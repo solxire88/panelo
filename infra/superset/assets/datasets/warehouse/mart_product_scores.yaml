@@ -1,0 +1,498 @@
+table_name: mart_product_scores
+main_dttm_col: null
+description: 'marts.mart_product_scores: additive counts and sums. Metrics are suppressed
+  under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 258302fc-ea7e-5485-a224-98b4075ecef2
+metrics:
+- metric_name: respondents
+  verbose_name: Respondents (overall liking)
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then sum(n_liking) end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: mean_liking
+  verbose_name: Mean overall liking (1-9)
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then sum(liking_sum)::float / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: sd_liking
+  verbose_name: Standard deviation of liking
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then sqrt((sum(liking_sumsq) - sum(liking_sum)::float
+    ^ 2 / sum(n_liking)) / nullif(sum(n_liking) - 1, 0)) end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_top2_pct
+  verbose_name: Liking top-2-box (8-9), %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(liking_top2_n) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: pi_respondents
+  verbose_name: Respondents (purchase intent)
+  metric_type: null
+  expression: case when sum(n_purchase_intent) >= 30 then sum(n_purchase_intent) end
+  description: Suppressed when n_purchase_intent sums to under 30.
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: pi_top2_pct
+  verbose_name: Purchase intent top-2-box (4-5), %
+  metric_type: null
+  expression: case when sum(n_purchase_intent) >= 30 then 100.0 * sum(pi_top2_n) /
+    sum(n_purchase_intent) end
+  description: Suppressed when n_purchase_intent sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_1_pct
+  verbose_name: Score 1 (dislike extremely), %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_1) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_2_pct
+  verbose_name: Score 2, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_2) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_3_pct
+  verbose_name: Score 3, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_3) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_4_pct
+  verbose_name: Score 4, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_4) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_5_pct
+  verbose_name: Score 5 (neither), %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_5) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_6_pct
+  verbose_name: Score 6, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_6) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_7_pct
+  verbose_name: Score 7, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_7) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_8_pct
+  verbose_name: Score 8, %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_8) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: liking_score_9_pct
+  verbose_name: Score 9 (like extremely), %
+  metric_type: null
+  expression: case when sum(n_liking) >= 30 then 100.0 * sum(n_liking_score_9) / sum(n_liking)
+    end
+  description: Suppressed when n_liking sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: score_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: study_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_code
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_label
+  verbose_name: Product
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: is_benchmark
+  verbose_name: Benchmark
+  is_dttm: false
+  is_active: true
+  type: BOOLEAN
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: sample_source
+  verbose_name: Sample source code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: quota_cell
+  verbose_name: Quota cell code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_responses
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_sum
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_sumsq
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_top2_n
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_1
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_2
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_3
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_4
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_5
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_6
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_7
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_8
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_liking_score_9
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_purchase_intent
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: pi_top2_n
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: sample_source_label
+  verbose_name: Sample source
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: case when sample_source ~ '^panel_' then 'Panel ' || upper(replace(substr(sample_source,
+    7), '_', ' ')) else initcap(replace(sample_source, '_', ' ')) end
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: quota_cell_label
+  verbose_name: Respondent group
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: initcap(replace(regexp_replace(regexp_replace(quota_cell, '_([0-9]+)_([0-9]+)$',
+    ' \1-\2'), '_([0-9]+)p$', ' \1+'), '_', ' '))
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

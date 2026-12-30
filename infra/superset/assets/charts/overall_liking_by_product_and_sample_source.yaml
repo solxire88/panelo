@@ -1,0 +1,38 @@
+slice_name: Overall liking by product and sample source
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_bar
+  x_axis: product_label
+  metrics:
+  - mean_liking
+  groupby:
+  - sample_source_label
+  orientation: vertical
+  stack: null
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  show_value: true
+  y_axis_format: .2f
+  truncateYAxis: false
+  color_scheme: panelo_segments
+  sort_series_type: name
+  sort_series_ascending: true
+  rich_tooltip: true
+  x_axis_force_categorical: true
+  x_axis_sort_asc: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+  echart_options: '{"yAxis": {"min": 1, "max": 9, "interval": 4, "axisLabel": {"formatter":
+    "{value}"}}}'
+query_context: null
+cache_timeout: null
+uuid: dfa9715b-1472-5389-91f2-394adcb82eec
+version: 1.0.0
+dataset_uuid: 258302fc-ea7e-5485-a224-98b4075ecef2

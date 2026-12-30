@@ -1,0 +1,282 @@
+table_name: mart_jar_penalty
+main_dttm_col: null
+description: 'marts.mart_jar_penalty: additive counts and sums. Metrics are suppressed
+  under n = 30.'
+default_endpoint: null
+offset: 0
+cache_timeout: 300
+catalog: warehouse
+schema: marts
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: b500de15-caa8-5339-bedd-3ddd40bb526b
+metrics:
+- metric_name: share_too_little_pct
+  verbose_name: Too little, %
+  metric_type: null
+  expression: case when sum(n_total) >= 30 then 100.0 * sum(n_too_little) / sum(n_total)
+    end
+  description: Suppressed when n_total sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: share_just_right_pct
+  verbose_name: Just about right, %
+  metric_type: null
+  expression: case when sum(n_total) >= 30 then 100.0 * sum(n_just_right) / sum(n_total)
+    end
+  description: Suppressed when n_total sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: share_too_much_pct
+  verbose_name: Too much, %
+  metric_type: null
+  expression: case when sum(n_total) >= 30 then 100.0 * sum(n_too_much) / sum(n_total)
+    end
+  description: Suppressed when n_total sums to under 30.
+  d3format: .1f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: penalty_too_little
+  verbose_name: Penalty of too little (liking points)
+  metric_type: null
+  expression: case when sum(n_too_little) >= 30 then case when sum(n_too_little) >=
+    0.2 * sum(n_total) and sum(n_just_right) >= 30 then sum(liking_sum_just_right)::float
+    / sum(n_just_right) - sum(liking_sum_too_little)::float / sum(n_too_little) end
+    end
+  description: Suppressed when n_too_little sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: penalty_too_much
+  verbose_name: Penalty of too much (liking points)
+  metric_type: null
+  expression: case when sum(n_too_much) >= 30 then case when sum(n_too_much) >= 0.2
+    * sum(n_total) and sum(n_just_right) >= 30 then sum(liking_sum_just_right)::float
+    / sum(n_just_right) - sum(liking_sum_too_much)::float / sum(n_too_much) end end
+  description: Suppressed when n_too_much sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: weighted_penalty_too_little
+  verbose_name: Weighted penalty of too little
+  metric_type: null
+  expression: case when sum(n_too_little) >= 30 then case when sum(n_too_little) >=
+    0.2 * sum(n_total) and sum(n_just_right) >= 30 then (sum(liking_sum_just_right)::float
+    / sum(n_just_right) - sum(liking_sum_too_little)::float / sum(n_too_little)) *
+    sum(n_too_little) / sum(n_total) end end
+  description: Suppressed when n_too_little sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: weighted_penalty_too_much
+  verbose_name: Weighted penalty of too much
+  metric_type: null
+  expression: case when sum(n_too_much) >= 30 then case when sum(n_too_much) >= 0.2
+    * sum(n_total) and sum(n_just_right) >= 30 then (sum(liking_sum_just_right)::float
+    / sum(n_just_right) - sum(liking_sum_too_much)::float / sum(n_too_much)) * sum(n_too_much)
+    / sum(n_total) end end
+  description: Suppressed when n_too_much sums to under 30.
+  d3format: .2f
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: penalty_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: study_key
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_code
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_label
+  verbose_name: Product
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: attribute
+  verbose_name: Attribute code
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_total
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_too_little
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_just_right
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: n_too_much
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_sum_too_little
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_sum_just_right
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: liking_sum_too_much
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: attribute_label
+  verbose_name: Attribute
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: initcap(replace(attribute, '_', ' '))
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: product_attribute_label
+  verbose_name: Product and attribute
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: product_label || ', ' || replace(attribute, '_', ' ')
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 5935e41c-a6dc-550b-b0f1-56f712cd8cc1

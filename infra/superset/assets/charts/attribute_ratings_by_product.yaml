@@ -1,0 +1,41 @@
+slice_name: Attribute ratings by product
+description: null
+certified_by: null
+certification_details: null
+viz_type: heatmap_v2
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: heatmap_v2
+  x_axis: attribute_label
+  groupby: product_label
+  metric: mean_rating
+  linear_color_scheme: panelo_sequential
+  normalize_across: heatmap
+  show_legend: false
+  show_percentage: false
+  show_values: true
+  sort_x_axis: alpha_asc
+  sort_y_axis: alpha_desc
+  legend_type: continuous
+  left_margin: 50
+  bottom_margin: auto
+  xscale_interval: 1
+  yscale_interval: 1
+  value_bounds:
+  - 1
+  - 9
+  echart_options: '{}'
+  y_axis_format: .2f
+  border_color:
+    r: 255
+    g: 255
+    b: 255
+    a: 1
+  border_width: 3
+query_context: null
+cache_timeout: null
+uuid: d0d842ee-46da-5cd2-bedd-401c385f56c2
+version: 1.0.0
+dataset_uuid: 07f45019-afe8-5d0d-bfb9-b8d8900dd3ef

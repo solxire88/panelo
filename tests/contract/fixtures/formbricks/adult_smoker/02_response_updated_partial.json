@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-11-29T00:10:19.399202+00:00",
+  "method": "POST",
+  "path": "/hooks/formbricks_main",
+  "headers": {
+    "host": "capture:8000",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "webhook-id": "12dce7256938af89e6a0bb8d67f9658d2cd18540c873f74cc56707b87e9d9e4e",
+    "webhook-timestamp": "1795911019",
+    "webhook-signature": "v1,20Z+x4cWB+c9SXEFwmowdo9KcSpfGeDYpHFBpkAMMNw=",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "user-agent": "node",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "871"
+  },
+  "body": "{\"webhookId\":\"cmx130odm000001tbooq004oi\",\"event\":\"responseUpdated\",\"data\":{\"id\":\"cmx131v7a000301tbt10703be\",\"createdAt\":\"2026-11-29T00:10:19.318Z\",\"updatedAt\":\"2026-11-29T00:10:19.363Z\",\"surveyId\":\"cmx12ysf2000b01qwlt4eh3rf\",\"displayId\":null,\"contact\":null,\"contactAttributes\":null,\"finished\":false,\"endingId\":null,\"data\":{\"consent\":\"accepted\",\"age_band\":\"35-44\",\"panelist_id\":\"P-FR-000101\",\"sample_cell\":\"A\",\"smoker_type\":\"I smoke every day\",\"panel_source\":\"panel_fr_a\"},\"variables\":{},\"ttc\":{},\"tags\":[],\"meta\":{\"userAgent\":{\"device\":\"desktop\"}},\"singleUseId\":null,\"language\":null,\"outcome\":null,\"dataByQuestionCode\":{\"q1\":\"accepted\",\"q2\":\"35-44\",\"q3\":\"I smoke every day\",\"q4\":null,\"q5\":null,\"q6\":null,\"q7\":null},\"survey\":{\"title\":\"cig_product_test_q1\",\"type\":\"link\",\"status\":\"inProgress\",\"createdAt\":\"2026-11-29T00:07:55.742Z\",\"updatedAt\":\"2026-11-29T00:07:55.773Z\"}}}",
+  "body_sha256": "1526b2d61259b4dd8d23c067e07139b9b49866f492b8ee619cf69597bc27e291"
+}

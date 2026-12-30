@@ -1,0 +1,4 @@
+# Only needed for the daily reconciliation. The service account must be able to read the form.
+instance: google_forms_main
+system: google_forms
+service_account_secret: google_service_account

@@ -1,0 +1,62 @@
+slice_name: Response quality by survey
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - survey_key
+  - source_system
+  metrics:
+  - quality_responses
+  - reportable_pct
+  - speeder_pct
+  - straightliner_pct
+  - partial_pct
+  - bot_honeypot_pct
+  - bot_speed_pct
+  - duplicate_pct
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  order_desc: true
+  page_length: 0
+  include_search: false
+  show_cell_bars: true
+  color_pn: true
+  column_config:
+    quality_responses:
+      showCellBars: false
+      horizontalAlign: right
+    reportable_pct:
+      showCellBars: false
+      horizontalAlign: right
+    speeder_pct:
+      showCellBars: false
+      horizontalAlign: right
+    straightliner_pct:
+      showCellBars: false
+      horizontalAlign: right
+    partial_pct:
+      showCellBars: false
+      horizontalAlign: right
+    bot_honeypot_pct:
+      showCellBars: false
+      horizontalAlign: right
+    bot_speed_pct:
+      showCellBars: false
+      horizontalAlign: right
+    duplicate_pct:
+      showCellBars: false
+      horizontalAlign: right
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: b2191a0f-2553-5cc2-bc2b-9640186f3f13
+version: 1.0.0
+dataset_uuid: 48189ae6-d266-5a03-9a46-6685d0d73cd1

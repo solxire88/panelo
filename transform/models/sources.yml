@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Webhook events exactly as received (Alembic-owned, append-only). dbt only reads it.
+    tables:
+      - name: response_event
+        loaded_at_field: received_at
+        columns:
+          - name: event_id
+            data_tests: [unique, not_null]
+          - name: dedupe_key
+            data_tests: [unique, not_null]
+
+  - name: privacy
+    schema: privacy
+    description: Pseudonyms written by the age and consent gate. dbt reads the respondent keys only.
+    tables:
+      - name: event_respondent
+        description: HMAC respondent key of every screened event (never the identifier itself).
+      - name: event_band
+        description: Coarse band of each banded personal field (region of a postcode, ten-year age band), per event.
+      - name: text_redaction
+        description: Redacted free text written by the gate (Presidio); the original text is never copied here.
+
+  - name: meta
+    schema: meta
+    description: Config loaded from YAML by `pipeline config load`. dbt reads it, never the YAML.
+    tables:
+      - name: survey_config_version
+        description: Every distinct survey config ever loaded (append-only history).
+      - name: field_map
+        description: Source field id -> question key (or hidden field), with the dates it is valid.
+      - name: purged_response_count
+        description: Responses deleted by the age and consent gate, per day, survey and reason.
+      - name: question_version
+        description: One row per question wording era; scale and type per question.
+      - name: scale_label_map
+        description: Normalized answer label -> numeric value, per survey-qualified scale.

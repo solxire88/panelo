@@ -1,0 +1,38 @@
+slice_name: Liking against purchase intent
+description: One point per product and sample source.
+certified_by: null
+certification_details: null
+viz_type: bubble_v2
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: bubble_v2
+  series: product_label
+  entity: sample_source_label
+  x: mean_liking
+  y: pi_top2_pct
+  size: respondents
+  opacity: 0.75
+  color_scheme: panelo
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  x_axis_label: Mean overall liking (1-9)
+  x_axis_title_margin: 30
+  y_axis_label: Would buy, %
+  y_axis_title_margin: 40
+  xAxisFormat: .1f
+  y_axis_format: .0f
+  tooltipSizeFormat: ',d'
+  truncateXAxis: false
+  truncateYAxis: true
+  y_axis_bounds:
+  - 0
+  - 100
+  order_desc: true
+query_context: null
+cache_timeout: null
+uuid: 40fe9bfa-f00d-5739-99f3-f548a2e8ee4b
+version: 1.0.0
+dataset_uuid: 258302fc-ea7e-5485-a224-98b4075ecef2

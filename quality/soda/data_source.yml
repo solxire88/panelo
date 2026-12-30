@@ -1,0 +1,10 @@
+# The warehouse as Soda reads it: the transform role, read-only use. Connection values come from the
+# environment (the orchestration asset sets them from the secret file); nothing secret is written here.
+type: postgres
+name: warehouse
+connection:
+  host: ${env.SODA_PG_HOST}
+  port: ${env.SODA_PG_PORT}
+  database: ${env.SODA_PG_DATABASE}
+  user: ${env.SODA_PG_USER}
+  password: ${env.SODA_PG_PASSWORD}

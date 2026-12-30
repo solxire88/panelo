@@ -1,0 +1,33 @@
+[project]
+name = "orchestration"
+version = "0.1.0"
+description = "Dagster definitions: assets, sensors, schedules and resources for the survey pipeline."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pipeline-common",
+    "privacy",
+    "connectors",
+    "dagster>=1.12,<1.13",
+    "dagster-webserver>=1.12,<1.13",
+    "dagster-postgres>=0.28,<0.29",
+    # dagster-dbt 0.28.22 matches dagster 1.12.22 and declares dbt-core<1.12, so dbt stays on 1.11
+    # (ADR 0001). dbt-postgres 1.11 accepts dbt-core 1.8 up to 2.0.
+    "dagster-dbt>=0.28,<0.29",
+    "dbt-core>=1.11.2,<1.12",  # 1.11.1 was yanked
+    "dbt-postgres>=1.11,<2",
+    # SQLAlchemy 2.1 makes `postgresql://` default to psycopg 3, but dagster-postgres 0.28 sends
+    # `NOTIFY ..., :param`, which only works with psycopg2 (installed by dagster-postgres).
+    "sqlalchemy>=2.0,<2.1",
+    "soda-postgres>=4.34,<5",
+]
+
+[tool.uv.sources]
+pipeline-common = { workspace = true }
+privacy = { workspace = true }
+connectors = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

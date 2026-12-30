@@ -1,0 +1,41 @@
+# One row per free-text answer, redacted. Nothing that looks like an email address may be in it.
+variables:
+  database:
+    default: warehouse
+dataset: warehouse/${var.database}/core/fact_answer_text
+columns:
+  - name: answer_text_key
+    data_type: text
+    checks:
+      - missing:
+      - duplicate:
+  - name: response_key
+    data_type: text
+    checks:
+      - missing:
+  - name: survey_key
+    data_type: text
+  - name: question_key
+    data_type: text
+    checks:
+      - missing:
+  - name: answer_text
+    data_type: text
+    checks:
+      - missing:
+      - invalid:
+          valid_format:
+            name: no email address
+            regex: '^[^@]*$'
+  - name: entity_counts
+    data_type: jsonb
+  - name: redaction_engine
+    data_type: text
+  - name: response_is_finished
+    data_type: boolean
+  - name: answered_at
+    data_type: timestamp with time zone
+  - name: event_id
+    data_type: bigint
+checks:
+  - schema:

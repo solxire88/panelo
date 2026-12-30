@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-11-29T00:10:19.484969+00:00",
+  "method": "POST",
+  "path": "/hooks/formbricks_main",
+  "headers": {
+    "host": "capture:8000",
+    "connection": "keep-alive",
+    "content-type": "application/json",
+    "webhook-id": "539129582057b9067ccdfb1b2075b37982cbc1cacf62dac28944283f40c59cd4",
+    "webhook-timestamp": "1795911019",
+    "webhook-signature": "v1,aJgCuSKnY5A7kw0DHc8sYA+bje16bNkrAsvdmbI+G9s=",
+    "accept": "*/*",
+    "accept-language": "*",
+    "sec-fetch-mode": "cors",
+    "user-agent": "node",
+    "accept-encoding": "gzip, deflate",
+    "content-length": "1171"
+  },
+  "body": "{\"webhookId\":\"cmx130odm000001tbooq004oi\",\"event\":\"responseFinished\",\"data\":{\"id\":\"cmx131v7a000301tbt10703be\",\"createdAt\":\"2026-11-29T00:10:19.318Z\",\"updatedAt\":\"2026-11-29T00:10:19.410Z\",\"surveyId\":\"cmx12ysf2000b01qwlt4eh3rf\",\"displayId\":null,\"contact\":null,\"contactAttributes\":null,\"finished\":true,\"endingId\":null,\"data\":{\"comment\":\"Smooth taste, a bit light. Reach me on 06 12 34 56 78 if needed.\",\"consent\":\"accepted\",\"age_band\":\"35-44\",\"panelist_id\":\"P-FR-000101\",\"sample_cell\":\"A\",\"smoker_type\":\"I smoke every day\",\"jar_strength\":\"Just about right\",\"panel_source\":\"panel_fr_a\",\"overall_liking\":\"Like moderately\",\"purchase_intent\":\"Probably would buy\"},\"variables\":{},\"ttc\":{\"_total\":0},\"tags\":[],\"meta\":{\"userAgent\":{\"device\":\"desktop\"}},\"singleUseId\":null,\"language\":null,\"outcome\":null,\"dataByQuestionCode\":{\"q1\":\"accepted\",\"q2\":\"35-44\",\"q3\":\"I smoke every day\",\"q4\":\"Like moderately\",\"q5\":\"Just about right\",\"q6\":\"Probably would buy\",\"q7\":\"Smooth taste, a bit light. Reach me on 06 12 34 56 78 if needed.\"},\"survey\":{\"title\":\"cig_product_test_q1\",\"type\":\"link\",\"status\":\"inProgress\",\"createdAt\":\"2026-11-29T00:07:55.742Z\",\"updatedAt\":\"2026-11-29T00:07:55.773Z\"}}}",
+  "body_sha256": "92a468716471fc032e0e7ce2d944629dfb694228438a32b054a9964aae74d419"
+}

@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" role="img" aria-label="Survey responses enter through Caddy and the receiver into the raw schema in Postgres, or are pulled in by Dagster. A gate in Dagster deletes under-18 and no-consent responses from raw and hashes identities before dbt builds staging, core and marts; an erasure job removes one person from every layer. A one-shot migrate container creates the roles, schemas and tables. Superset reads marts only; the health app reads meta and quarantine counts only.">
+  <title>Survey feedback pipeline architecture</title>
+  <style>
+    :root {
+      --box:#ffffff; --fg:#14212b; --muted:#55667a; --line:#34475a; --stroke:#9db0c2;
+      --pg:#e6eff6; --dag:#ebeff3; --accent:#b4410c; --accent-soft:#fdece0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --box:#172530; --fg:#e5ecf2; --muted:#94a6b6; --line:#a9b9c6; --stroke:#3f566a;
+              --pg:#13222d; --dag:#121d26; --accent:#fb923c; --accent-soft:#3b2514; }
+    }
+    text { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .ph { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+    .zone { fill: var(--pg); stroke: var(--stroke); stroke-width: 1.2; }
+    .zone.dag { fill: var(--dag); }
+    .zt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; fill: var(--muted); }
+    .box { fill: var(--box); stroke: var(--stroke); stroke-width: 1.3; }
+    .box.gate { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+    .nm { font-size: 12px; font-weight: 600; fill: var(--fg); }
+    .sb { font-size: 11px; fill: var(--muted); }
+    .ph { font-size: 10px; font-weight: 500; fill: var(--muted); }
+    .lb { font-size: 11px; fill: var(--muted); }
+    .lb.gate { fill: var(--accent); font-weight: 600; }
+    .ed { stroke: var(--line); stroke-width: 1.4; fill: none; }
+    .ed.gate { stroke: var(--accent); stroke-width: 1.8; }
+    .dot, .mk { fill: var(--line); }
+    .mk.gate { fill: var(--accent); }
+  </style>
+  <rect width="1100" height="600" fill="var(--box)"/>
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk gate" d="M0 0 L10 5 L0 10 z"/></marker>
+        </defs>
+
+        <!-- column headers -->
+        <text class="zt" x="10" y="44">SURVEY SOURCES</text>
+        <text class="zt" x="170" y="44">EDGE</text>
+        <text class="zt" x="860" y="44">READERS</text>
+
+        <!-- sources -->
+        <rect class="box" x="10" y="60" width="120" height="40" rx="5"/>
+        <text class="nm" x="20" y="77">Formbricks</text><text class="sb" x="20" y="91">signed webhook</text>
+        <rect class="box" x="10" y="112" width="120" height="40" rx="5"/>
+        <text class="nm" x="20" y="129">Google Forms</text><text class="sb" x="20" y="143">signed POST</text>
+        <rect class="box" x="10" y="164" width="120" height="40" rx="5"/>
+        <text class="nm" x="20" y="181">CSV / Excel</text><text class="sb" x="20" y="195">upload (auth)</text>
+        <rect class="box" x="10" y="300" width="120" height="44" rx="5"/>
+        <text class="nm" x="20" y="318">LimeSurvey</text><text class="sb" x="20" y="333">RemoteControl API</text>
+
+        <!-- edge -->
+        <text class="ph" x="174" y="70">P1</text>
+        <rect class="box" x="170" y="74" width="110" height="44" rx="5"/>
+        <text class="nm" x="180" y="92">Receiver</text><text class="sb" x="180" y="108">verify, 202</text>
+        <text class="ph" x="174" y="156">P0</text>
+        <rect class="box" x="170" y="160" width="110" height="50" rx="5"/>
+        <text class="nm" x="180" y="180">Caddy</text><text class="sb" x="180" y="196">TLS, basic auth</text>
+
+        <!-- source -> caddy -->
+        <line class="ed" x1="130" y1="80" x2="170" y2="172" marker-end="url(#ar)"/>
+        <line class="ed" x1="130" y1="132" x2="170" y2="185" marker-end="url(#ar)"/>
+        <line class="ed" x1="130" y1="184" x2="170" y2="198" marker-end="url(#ar)"/>
+        <line class="ed" x1="225" y1="160" x2="225" y2="118" marker-end="url(#ar)"/>
+        <text class="lb" x="231" y="143">forward</text>
+
+        <!-- receiver + pull -> raw -->
+        <line class="ed" x1="280" y1="94" x2="380" y2="94" marker-end="url(#ar)"/>
+        <text class="lb" x="288" y="74">insert,</text>
+        <text class="lb" x="288" y="87">dedupe</text>
+        <polyline class="ed" points="244,506 244,420 330,420 330,94"/>
+        <circle class="dot" cx="330" cy="94" r="3"/>
+        <text class="lb" x="250" y="413">insert</text>
+        <polyline class="ed" points="130,322 200,322 200,506" marker-end="url(#ar)"/>
+        <text class="lb" x="208" y="346">polls every 5 min</text>
+
+        <!-- postgres -->
+        <rect class="zone" x="360" y="40" width="440" height="332" rx="8"/>
+        <text class="zt" x="376" y="60">POSTGRES 17 · ONE CLUSTER · 7 SCHEMAS</text>
+
+        <rect class="box" x="380" y="75" width="180" height="38" rx="5"/>
+        <text class="nm" x="390" y="91">raw</text><text class="sb" x="390" y="105">append-only, as received</text>
+        <rect class="box" x="620" y="75" width="160" height="38" rx="5"/>
+        <text class="nm" x="630" y="91">privacy</text><text class="sb" x="630" y="105">keys, redacted text</text>
+        <rect class="box" x="380" y="155" width="180" height="38" rx="5"/>
+        <text class="nm" x="390" y="171">staging + intermediate</text><text class="sb" x="390" y="185">parsed, typed, mapped</text>
+        <rect class="box" x="620" y="155" width="160" height="38" rx="5"/>
+        <text class="nm" x="630" y="171">quarantine</text><text class="sb" x="630" y="185">rejected, with reasons</text>
+        <rect class="box" x="380" y="235" width="180" height="38" rx="5"/>
+        <text class="nm" x="390" y="251">core</text><text class="sb" x="390" y="265">facts + dimensions</text>
+        <rect class="box" x="620" y="235" width="160" height="38" rx="5"/>
+        <text class="nm" x="630" y="251">meta + audit</text><text class="sb" x="630" y="265">runs, health, purge counts</text>
+        <rect class="box" x="380" y="315" width="180" height="38" rx="5"/>
+        <text class="nm" x="390" y="331">marts</text><text class="sb" x="390" y="345">research marts</text>
+
+        <!-- inside postgres -->
+        <line class="ed gate" x1="560" y1="94" x2="620" y2="94" marker-end="url(#ag)"/>
+        <text class="lb gate" x="590" y="88" text-anchor="middle">gate</text>
+        <line class="ed" x1="470" y1="113" x2="470" y2="155" marker-end="url(#ar)"/>
+        <text class="lb" x="476" y="138">passed only</text>
+        <line class="ed" x1="650" y1="113" x2="548" y2="155" marker-end="url(#ar)"/>
+        <text class="lb" x="662" y="139">pseudonym keys</text>
+        <line class="ed" x1="560" y1="174" x2="620" y2="174" marker-end="url(#ar)"/>
+        <text class="lb" x="590" y="168" text-anchor="middle">blocked</text>
+        <line class="ed" x1="470" y1="193" x2="470" y2="235" marker-end="url(#ar)"/>
+        <text class="lb" x="476" y="218">accepted</text>
+        <line class="ed" x1="470" y1="273" x2="470" y2="315" marker-end="url(#ar)"/>
+        <text class="lb" x="476" y="298">aggregate</text>
+
+        <!-- readers -->
+        <text class="ph" x="864" y="296">P1</text>
+        <rect class="box" x="860" y="300" width="230" height="56" rx="5"/>
+        <text class="nm" x="876" y="324">Superset</text><text class="sb" x="876" y="342">dashboards as code, 5-min cache</text>
+        <line class="ed" x1="560" y1="334" x2="860" y2="334" marker-end="url(#ar)"/>
+        <text class="lb" x="708" y="327" text-anchor="middle">bi_ro, marts only</text>
+
+        <text class="ph" x="864" y="146">P5</text>
+        <rect class="box" x="860" y="150" width="230" height="130" rx="5"/>
+        <text class="nm" x="876" y="176">Health app</text>
+        <text class="sb" x="876" y="196">read-only</text>
+        <text class="sb" x="876" y="214">sources, quality, quarantine,</text>
+        <text class="sb" x="876" y="230">privacy, runs</text>
+        <line class="ed" x1="780" y1="174" x2="860" y2="174" marker-end="url(#ar)"/>
+        <text class="lb" x="820" y="167" text-anchor="middle">counts</text>
+        <line class="ed" x1="780" y1="254" x2="860" y2="254" marker-end="url(#ar)"/>
+        <text class="lb" x="820" y="247" text-anchor="middle">health_ro</text>
+
+        <!-- migrate (one-shot) -->
+        <text class="ph" x="864" y="406">P0</text>
+        <rect class="box" x="860" y="410" width="230" height="56" rx="5"/>
+        <text class="nm" x="876" y="434">Migrate + config load</text><text class="sb" x="876" y="452">schema, roles, survey config</text>
+        <polyline class="ed" points="860,438 826,438 826,356 800,356" marker-end="url(#ar)"/>
+        <text class="lb" text-anchor="end" x="820" y="396">roles,</text>
+        <text class="lb" text-anchor="end" x="820" y="410">schemas,</text>
+        <text class="lb" text-anchor="end" x="820" y="424">grants</text>
+
+        <!-- dagster band -->
+        <rect class="zone dag" x="160" y="470" width="648" height="124" rx="8"/>
+        <text class="zt" x="172" y="584">DAGSTER · WEBSERVER, DAEMON, CODE LOCATION</text>
+
+        <text class="ph" x="174" y="502">P3</text>
+        <rect class="box" x="170" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="180" y="528">Pull</text><text class="sb" x="180" y="544">5 min + daily</text><text class="sb" x="180" y="558">reconcile</text>
+
+        <text class="ph" x="265" y="502">P1</text>
+        <rect class="box" x="261" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="271" y="528">Sensor</text><text class="sb" x="271" y="544">debounced</text><text class="sb" x="271" y="558">5 min gap</text>
+
+        <text class="ph" x="356" y="502">P2</text>
+        <rect class="box gate" x="352" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="362" y="528">Gate</text><text class="sb" x="362" y="544">age, consent,</text><text class="sb" x="362" y="558">HMAC</text>
+
+        <text class="ph" x="447" y="502">P1</text>
+        <rect class="box" x="443" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="453" y="528">dbt, Soda</text><text class="sb" x="453" y="544">incremental</text><text class="sb" x="453" y="558">build</text>
+
+        <text class="ph" x="538" y="502">P2</text>
+        <rect class="box" x="534" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="544" y="528">Erasure</text><text class="sb" x="544" y="544">art. 17,</text><text class="sb" x="544" y="558">suppress</text>
+
+        <text class="ph" x="629" y="502">P4</text>
+        <rect class="box" x="625" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="635" y="528">Nightly</text><text class="sb" x="635" y="544">full build,</text><text class="sb" x="635" y="558">retention</text>
+
+        <text class="ph" x="720" y="502">P5</text>
+        <rect class="box" x="716" y="506" width="82" height="60" rx="5"/>
+        <text class="nm" x="726" y="528">Alerts</text><text class="sb" x="726" y="544">evaluated</text><text class="sb" x="726" y="558">every 5 min</text>
+
+        <!-- run order inside dagster -->
+        <line class="ed" x1="343" y1="536" x2="352" y2="536" marker-end="url(#ar)"/>
+        <line class="ed gate" x1="434" y1="536" x2="443" y2="536" marker-end="url(#ag)"/>
+
+        <!-- dagster -> postgres -->
+        <line class="ed gate" x1="393" y1="506" x2="393" y2="374" marker-end="url(#ag)"/>
+        <text class="lb gate" x="401" y="450">delete failing,</text>
+        <text class="lb gate" x="401" y="464">hash</text>
+        <line class="ed" x1="484" y1="506" x2="484" y2="374" marker-end="url(#ar)"/>
+        <text class="lb" x="492" y="450">build models,</text>
+        <text class="lb" x="492" y="464">log tests</text>
+        <line class="ed gate" x1="575" y1="506" x2="575" y2="374" marker-end="url(#ag)"/>
+        <text class="lb gate" x="583" y="450">erase one</text>
+        <text class="lb gate" x="583" y="464">person</text>
+        <line class="ed" x1="666" y1="506" x2="666" y2="374" marker-end="url(#ar)"/>
+        <text class="lb" x="674" y="450">rebuild,</text>
+        <text class="lb" x="674" y="464">tokenize</text>
+        <line class="ed" x1="757" y1="506" x2="757" y2="374" marker-end="url(#ar)"/>
+        <text class="lb" x="765" y="450">alert state</text>
+
+        <!-- alerts out -->
+        <rect class="box" x="860" y="506" width="230" height="60" rx="5"/>
+        <text class="nm" x="876" y="532">Email / Slack</text><text class="sb" x="876" y="550">counts and names only</text>
+        <line class="ed" x1="798" y1="536" x2="860" y2="536" marker-end="url(#ar)"/>
+        <text class="lb" x="829" y="529" text-anchor="middle">notify</text>
+</svg>

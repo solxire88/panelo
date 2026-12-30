@@ -1,0 +1,19 @@
+[project]
+name = "generator"
+version = "0.1.0"
+description = "Synthetic survey respondents as signed Formbricks webhooks, with ground-truth labels."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "solxire88", email = "136970695+solxire88@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+# Standard library only: nothing to download, nothing to keep in sync with the pipeline images.
+dependencies = []
+
+[project.scripts]
+survey-generator = "generator.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

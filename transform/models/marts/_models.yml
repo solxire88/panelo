@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: mart_survey_index
+    description: One row per survey and the name of its wide mart (mart_survey__<survey_key>, built by post-hook).
+    columns:
+      - name: survey_key
+        data_tests: [unique, not_null]
+      - name: table_name
+        data_tests: [unique, not_null]
+
+  - name: mart_product_scores
+    description: >
+      Additive counts and sums per study x product x sample source x quota cell. Means, spreads and
+      top-2-box shares are computed from these at query time (never averaged over means).
+    columns:
+      - name: score_key
+        data_tests: [unique, not_null]
+      - name: study_key
+        data_tests: [not_null]
+      - name: product_code
+        data_tests: [not_null]
+      - name: n_liking
+        data_tests: [not_null]
+      - name: liking_sum
+        data_tests: [not_null]
+      - name: n_liking_score_5
+        data_tests: [not_null]
+
+  - name: mart_attribute_scores
+    description: Attribute rating counts and sums per study x product x sample source x attribute.
+    columns:
+      - name: score_key
+        data_tests: [unique, not_null]
+      - name: study_key
+        data_tests: [not_null]
+      - name: attribute
+        data_tests: [not_null]
+      - name: n_rating
+        data_tests: [not_null]
+
+  - name: mart_jar_penalty
+    description: JAR groups and the overall liking sum of each, per study x product x attribute.
+    columns:
+      - name: penalty_key
+        data_tests: [unique, not_null]
+      - name: study_key
+        data_tests: [not_null]
+      - name: attribute
+        data_tests: [not_null]
+      - name: n_total
+        data_tests: [not_null]
+
+  - name: mart_field_disposition
+    description: Screened, qualified, complete and purged counts per day x study x sample source.
+    columns:
+      - name: disposition_key
+        data_tests: [unique, not_null]
+      - name: field_date
+        data_tests: [not_null]
+      - name: study_key
+        data_tests: [not_null]
+
+  - name: mart_quota_progress
+    description: Reportable completes per quota cell against the target.
+    columns:
+      - name: quota_key
+        data_tests: [unique, not_null]
+      - name: study_key
+        data_tests: [not_null]
+      - name: quota_cell
+        data_tests: [not_null]
+      - name: n_complete
+        data_tests: [not_null]
+
+  - name: mart_question_dropoff
+    description: Reached, answered and dropped-here counts per week x survey x question.
+    columns:
+      - name: dropoff_key
+        data_tests: [unique, not_null]
+      - name: survey_key
+        data_tests: [not_null]
+      - name: question_key
+        data_tests: [not_null]
+
+  - name: mart_response_quality_daily
+    description: Totals, quality flags and quarantined responses per day x survey x source.
+    columns:
+      - name: quality_key
+        data_tests: [unique, not_null]
+      - name: quality_date
+        data_tests: [not_null]
+      - name: survey_key
+        data_tests: [not_null]

@@ -1,0 +1,17 @@
+# Connection settings come from the environment only; no value is stored here.
+# The login (DBT_USER) can be the transform_rw role itself, or an operator login that drops to it with
+# DBT_ROLE=transform_rw. Production and Dagster use transform_rw directly.
+survey_pipeline:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('DBT_DBNAME', 'warehouse') }}"
+      user: "{{ env_var('DBT_USER', 'transform_rw') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      role: "{{ env_var('DBT_ROLE', '') }}"
+      schema: staging
+      threads: 4
+      connect_timeout: 10

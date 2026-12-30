@@ -1,0 +1,40 @@
+slice_name: Flags by week (% of responses)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_line
+  x_axis: quality_date
+  metrics:
+  - straightliner_pct
+  - partial_pct
+  - speeder_pct
+  - bot_honeypot_pct
+  groupby: []
+  orientation: vertical
+  stack: null
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  show_value: false
+  y_axis_format: .0f
+  truncateYAxis: false
+  color_scheme: panelo
+  sort_series_type: name
+  sort_series_ascending: true
+  rich_tooltip: true
+  time_grain_sqla: P1W
+  x_axis_time_format: '%d %b'
+  xAxisLabelInterval: auto
+  echart_options: '{}'
+  markerEnabled: true
+  markerSize: 7
+query_context: null
+cache_timeout: null
+uuid: 486dafa4-d554-5108-8bd2-a055a0bd497a
+version: 1.0.0
+dataset_uuid: 48189ae6-d266-5a03-9a46-6685d0d73cd1

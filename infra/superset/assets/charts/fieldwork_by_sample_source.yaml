@@ -1,0 +1,45 @@
+slice_name: Fieldwork by sample source
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - sample_source_label
+  metrics:
+  - screened
+  - completes
+  - incidence_pct
+  - quality_removed
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  order_desc: true
+  page_length: 0
+  include_search: false
+  show_cell_bars: true
+  color_pn: true
+  column_config:
+    screened:
+      showCellBars: false
+      horizontalAlign: right
+    completes:
+      showCellBars: true
+      horizontalAlign: right
+    incidence_pct:
+      showCellBars: false
+      horizontalAlign: right
+    quality_removed:
+      showCellBars: false
+      horizontalAlign: right
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: a33f6a00-7539-5598-9287-b99eb15a982a
+version: 1.0.0
+dataset_uuid: ec62d563-b726-58c6-b203-aa11f3771add

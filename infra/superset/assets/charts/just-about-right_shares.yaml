@@ -1,0 +1,39 @@
+slice_name: Just-about-right shares
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: echarts_timeseries_bar
+  x_axis: product_attribute_label
+  metrics:
+  - share_too_little_pct
+  - share_just_right_pct
+  - share_too_much_pct
+  groupby: []
+  orientation: horizontal
+  stack: Stack
+  show_legend: true
+  legendOrientation: top
+  legendType: plain
+  show_value: false
+  y_axis_format: .0f
+  truncateYAxis: false
+  color_scheme: panelo
+  sort_series_type: name
+  sort_series_ascending: true
+  rich_tooltip: true
+  x_axis_force_categorical: true
+  x_axis_sort_asc: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+  echart_options: '{"yAxis": {"inverse": true}, "xAxis": {"min": 0, "max": 100.01,
+    "interval": 25, "axisLabel": {"formatter": "{value}", "showMaxLabel": false}}}'
+query_context: null
+cache_timeout: null
+uuid: 3ffd4ee0-ba6f-5956-865e-10dd970b3fd7
+version: 1.0.0
+dataset_uuid: b500de15-caa8-5339-bedd-3ddd40bb526b

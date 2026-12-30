@@ -1,0 +1,108 @@
+<title>Pipeline Architecture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one wide figure (sources -> edge -> Postgres -> readers, Dagster band underneath), notes below. */
+  :root {
+    --bg: #f4f6f8;
+    --fg: #14212b;
+    --muted: #55667a;
+    --line: #34475a;
+    --box: #ffffff;
+    --stroke: #9db0c2;
+    --pg: #e6eff6;
+    --dag: #ebeff3;
+    --accent: #b4410c;
+    --accent-soft: #fdece0;
+    --rule: #d3dce4;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e171e; --fg: #e5ecf2; --muted: #94a6b6; --line: #a9b9c6; --box: #172530;
+      --stroke: #3f566a; --pg: #13222d; --dag: #121d26; --accent: #fb923c; --accent-soft: #3b2514;
+      --rule: #25384a; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e171e; --fg: #e5ecf2; --muted: #94a6b6; --line: #a9b9c6; --box: #172530;
+    --stroke: #3f566a; --pg: #13222d; --dag: #121d26; --accent: #fb923c; --accent-soft: #3b2514;
+    --rule: #25384a; color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  header { display: flex; flex-direction: column; gap: 6px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .status { color: var(--muted); margin: 0; max-width: 70ch; }
+  .status code, .notes code { font-family: var(--mono); font-size: 0.86em; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--box); }
+  .scroll img { display: block; width: 100%; min-width: 880px; height: auto; }
+  figcaption { color: var(--muted); font-size: 0.9rem; max-width: 80ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.86rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--stroke); background: var(--box); }
+  .sw.gate { border-color: var(--accent); background: var(--accent-soft); }
+  .sw.pg { background: var(--pg); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+  .notes { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 10px; }
+  .notes li { padding-left: 2px; }
+  .log { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .log li { display: grid; grid-template-columns: 7.2rem 1fr; gap: 12px; }
+  .log time { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); padding-top: 2px; }
+
+</style>
+
+<main>
+  <header>
+    <h1>Pipeline Architecture</h1>
+    <p class="status">Survey feedback pipeline for Halden Research, as designed in <code>docs/project-brief.md</code> (revision 2, section 2.1). Built so far: the repo skeleton and <code>pipeline_common</code>. Every other component is planned; the tag above each box is the phase that builds it.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <img src="architecture.svg" alt="Survey responses enter through Caddy and the receiver into the raw schema in Postgres, or are pulled in by Dagster. A gate in Dagster deletes under-18 and no-consent responses from raw and hashes identities before dbt builds staging, core and marts; an erasure job removes one person from every layer. A one-shot migrate container creates the roles, schemas and tables, and a config-load step fills the meta tables from the survey YAML. Superset reads marts only; the health app reads meta and quarantine counts only." width="1100" height="600">
+    </div>
+    <figcaption>Responses reach <code>raw</code> by two routes: pushed through Caddy and the receiver, or pulled by Dagster. Nothing downstream reads <code>raw</code> until the gate has passed the response. Readers see only <code>marts</code> (Superset) or <code>meta</code> and quarantine counts (health app).</figcaption>
+    <div class="legend">
+      <span><i class="sw gate"></i>age and consent gate, new in revision 2</span>
+      <span><i class="sw pg"></i>Postgres schemas</span>
+      <span><i class="sw"></i>component, tag = build phase</span>
+    </div>
+  </figure>
+
+  <div class="cols">
+    <section>
+      <h2>Reading the figure</h2>
+      <ol class="notes">
+        <li><strong>The gate runs first.</strong> Each transform run starts with <code>screen_and_pseudonymize</code>. It deletes under-18 and no-consent responses from <code>raw</code> and leaves only a daily count in <code>meta.purged_response_count</code>. Staging reads only events the gate has passed.</li>
+        <li><strong>One writer at a time.</strong> The sensor, the nightly job and erasure share one Dagster queue tag and a Postgres advisory lock, so an erasure never races a transform.</li>
+        <li><strong>Readers are fenced by role.</strong> <code>bi_ro</code> reads <code>marts</code> only. <code>health_ro</code> reads <code>meta</code>, quarantine counts and privacy status views. Neither can select from <code>raw</code> or <code>privacy</code>.</li>
+        <li><strong>Alerts live in Dagster.</strong> If the health app is down, alerts still go out. An external monitor catches a dead host through an hourly heartbeat.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Changes to this figure</h2>
+      <ul class="log">
+        <li><time datetime="2026-11-24">2026-11-24</time><span>First drawing, from brief revision 2, section 2.1. Includes the age and consent gate, the 5-minute transform cadence and the erasure lock.</span></li>
+        <li><time datetime="2026-11-24">2026-11-24</time><span>Moved into the repo: <code>docs/figures/architecture.svg</code> is now the source of the drawing, this page only displays it.</span></li>
+        <li><time datetime="2026-11-28">2026-11-28</time><span>Task 4: added the one-shot <code>migrate</code> container (Alembic) that creates the roles, schemas and baseline tables before Dagster starts.</span></li>
+        <li><time datetime="2026-11-29">2026-11-29</time><span>Task 8: the Receiver now runs as a container behind Caddy. Caddy serves it on its own hostname and exposes only <code>/hooks/*</code>; it writes <code>raw</code> as the insert-only <code>ingest_rw</code> role.</span></li>
+        <li><time datetime="2026-11-29">2026-11-29</time><span>Config loader and the first Dagster work: a <code>config-load</code> one-shot (shown with Migrate) fills the meta tables from the survey YAML; the Sensor now starts the dbt job by itself (60 s tick, 5 minute gap).</span></li>
+        <li><time datetime="2026-11-30">2026-11-30</time><span>P2: the Gate now also pseudonymizes (HMAC) and is built; a new Erasure box (art. 17: deletes one person from every layer and suppresses re-sent webhooks) runs from a sensor under the same single-run queue as the transform. Quarantine and privacy are filled by these steps.</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P3: <code>core.dim_question</code> (SCD2 built from config history, ADR 0005) joins each answer to the wording valid on its submission date. No component or flow changes.</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P3: dbt also builds one wide mart per survey (<code>marts.mart_survey__&lt;key&gt;</code>, ADR 0015); erasure deletes from them too.</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P3: Dagster pulls LimeSurvey every 5 minutes and reconciles sources nightly (<code>ingest_rw</code>); every source writes one envelope into <code>raw</code>, read by one staging model (ADR 0016).</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P3: the receiver also takes signed Google Forms submissions (<code>Code.gs</code>) and, behind basic auth, CSV and Excel uploads; Caddy exposes <code>/upload/*</code> (ADR 0009).</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P4: research marts (JAR penalty, field disposition, quotas, drop-off, response quality, attribute ratings) and three more Superset dashboards; no NLP yet.</span></li>
+        <li><time datetime="2026-12-26">2026-12-26</time><span>P5: health snapshots and alerts every 5 minutes, an hourly heartbeat, and a read-only health app (role <code>health_ro</code>) behind Caddy basic auth (ADR 0010, 0011).</span></li>
+      </ul>
+    </section>
+  </div>
+</main>

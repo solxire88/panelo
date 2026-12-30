@@ -1,0 +1,84 @@
+{
+  "name": "cig_product_test_q1",
+  "type": "link",
+  "status": "inProgress",
+  "hiddenFields": {"enabled": true, "fieldIds": ["panelist_id", "panel_source", "sample_cell", "product_code"]},
+  "welcomeCard": {"enabled": false},
+  "endings": [
+    {"id": "thanks", "type": "endScreen", "headline": {"default": "Thank you for taking part."}}
+  ],
+  "blocks": [
+    {"id": "b_consent", "name": "Consent", "elements": [
+      {"id": "consent", "type": "consent", "required": true,
+       "headline": {"default": "This study is for adult smokers only. Your answers are used for market research and handled under GDPR. Do you agree to take part?"},
+       "label": {"default": "I agree to take part"}}
+    ]},
+    {"id": "b_screener", "name": "Screener", "elements": [
+      {"id": "age_band", "type": "multipleChoiceSingle", "required": true,
+       "headline": {"default": "Which age band are you in?"},
+       "shuffleOption": "none",
+       "choices": [
+         {"id": "age_u18", "label": {"default": "Under 18"}},
+         {"id": "age_18_24", "label": {"default": "18-24"}},
+         {"id": "age_25_34", "label": {"default": "25-34"}},
+         {"id": "age_35_44", "label": {"default": "35-44"}},
+         {"id": "age_45_54", "label": {"default": "45-54"}},
+         {"id": "age_55p", "label": {"default": "55 or older"}}
+       ]},
+      {"id": "smoker_type", "type": "multipleChoiceSingle", "required": true,
+       "headline": {"default": "Which best describes you?"},
+       "shuffleOption": "none",
+       "choices": [
+         {"id": "sm_daily", "label": {"default": "I smoke every day"}},
+         {"id": "sm_occasional", "label": {"default": "I smoke occasionally"}},
+         {"id": "sm_former", "label": {"default": "I used to smoke"}},
+         {"id": "sm_never", "label": {"default": "I have never smoked"}}
+       ]}
+    ]},
+    {"id": "b_liking", "name": "Overall liking", "elements": [
+      {"id": "overall_liking", "type": "multipleChoiceSingle", "required": true,
+       "headline": {"default": "Overall, how much did you like or dislike the product you tested?"},
+       "shuffleOption": "none",
+       "choices": [
+         {"id": "lk_9", "label": {"default": "Like extremely"}},
+         {"id": "lk_8", "label": {"default": "Like very much"}},
+         {"id": "lk_7", "label": {"default": "Like moderately"}},
+         {"id": "lk_6", "label": {"default": "Like slightly"}},
+         {"id": "lk_5", "label": {"default": "Neither like nor dislike"}},
+         {"id": "lk_4", "label": {"default": "Dislike slightly"}},
+         {"id": "lk_3", "label": {"default": "Dislike moderately"}},
+         {"id": "lk_2", "label": {"default": "Dislike very much"}},
+         {"id": "lk_1", "label": {"default": "Dislike extremely"}}
+       ]}
+    ]},
+    {"id": "b_jar", "name": "Just about right", "elements": [
+      {"id": "jar_strength", "type": "multipleChoiceSingle", "required": true,
+       "headline": {"default": "The strength of the taste was:"},
+       "shuffleOption": "none",
+       "choices": [
+         {"id": "jar_1", "label": {"default": "Much too weak"}},
+         {"id": "jar_2", "label": {"default": "Somewhat too weak"}},
+         {"id": "jar_3", "label": {"default": "Just about right"}},
+         {"id": "jar_4", "label": {"default": "Somewhat too strong"}},
+         {"id": "jar_5", "label": {"default": "Much too strong"}}
+       ]}
+    ]},
+    {"id": "b_intent", "name": "Purchase intent", "elements": [
+      {"id": "purchase_intent", "type": "multipleChoiceSingle", "required": true,
+       "headline": {"default": "If this product were available, how likely would you be to buy it?"},
+       "shuffleOption": "none",
+       "choices": [
+         {"id": "pi_5", "label": {"default": "Definitely would buy"}},
+         {"id": "pi_4", "label": {"default": "Probably would buy"}},
+         {"id": "pi_3", "label": {"default": "Might or might not buy"}},
+         {"id": "pi_2", "label": {"default": "Probably would not buy"}},
+         {"id": "pi_1", "label": {"default": "Definitely would not buy"}}
+       ]}
+    ]},
+    {"id": "b_comment", "name": "Comment", "elements": [
+      {"id": "comment", "type": "openText", "required": false, "inputType": "text",
+       "headline": {"default": "Anything else you want to tell us about this product?"},
+       "placeholder": {"default": "Type your answer here"}}
+    ]}
+  ]
+}

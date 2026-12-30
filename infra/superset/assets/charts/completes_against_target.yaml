@@ -1,0 +1,41 @@
+slice_name: Completes against target
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  adhoc_filters: []
+  extra_form_data: {}
+  row_limit: 1000
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - quota_cell_label
+  metrics:
+  - quota_completes
+  - quota_target
+  - quota_share_pct
+  all_columns: []
+  percent_metrics: []
+  order_by_cols: []
+  order_desc: true
+  page_length: 0
+  include_search: false
+  show_cell_bars: true
+  color_pn: true
+  column_config:
+    quota_completes:
+      showCellBars: false
+      horizontalAlign: right
+    quota_target:
+      showCellBars: false
+      horizontalAlign: right
+    quota_share_pct:
+      showCellBars: false
+      horizontalAlign: right
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: c24e8e05-24d8-5616-9e60-9a6672c7df3b
+version: 1.0.0
+dataset_uuid: a7d61a22-bbf5-56f1-9878-985f363acb5b

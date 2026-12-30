@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: int_answers_mapped
+    description: Every event x field with the config applied (question key, role, numeric value, parse status).
+    columns:
+      - name: answer_event_key
+        data_tests: [unique, not_null]
+      - name: field_role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [answer, hidden, unmapped]
+      - name: parse_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [mapped, text, unmapped_label, empty, hidden, unmapped]
+
+  - name: int_response_design
+    description: One row per response (latest version) with its survey, study, product, sample source and quota cell.
+    columns:
+      - name: response_key
+        data_tests: [unique, not_null]
+      - name: survey_key
+        data_tests: [not_null]
+
+  - name: int_quality_signals
+    description: One row per response that is not held, with its quality flags (bots, speeders, duplicates, partials).
+    columns:
+      - name: response_key
+        data_tests: [unique, not_null]
+      - name: quality_flags
+        data_tests: [not_null]
+      - name: excluded_flags
+        data_tests: [not_null]
+
+  - name: int_rule_evaluations
+    description: One row per failed rule per response or answer, on each response's latest version.
+    columns:
+      - name: rejection_key
+        data_tests: [unique, not_null]
+      - name: rule_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [R001_unknown_survey, R010_unmapped_field, R012_unmapped_label, R020_future_timestamp, R021_before_survey_start, R022_outside_field_dates, R023_unknown_product]
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [block, warn]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [response, answer]
+
+  - name: int_event_outcome
+    description: Exactly one outcome for every screened raw event (SC6).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [accepted, superseded, quarantined]
+
+  - name: int_response_latest
+    description: The newest event of each response. Grain = one response.
+    columns:
+      - name: response_key
+        data_tests: [unique, not_null]
+      - name: latest_event_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_events')
+                field: event_id
+      - name: event_count
+        data_tests:
+          - not_null

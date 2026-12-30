@@ -1,0 +1,1003 @@
+{
+  "$defs": {
+    "BotSpeed": {
+      "additionalProperties": false,
+      "properties": {
+        "max_seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Seconds"
+        },
+        "min_answers": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Answers"
+        }
+      },
+      "title": "BotSpeed",
+      "type": "object"
+    },
+    "Label": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Question wording from a date on: `from` plus one text per language.",
+      "properties": {
+        "from": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "type": "object"
+    },
+    "Nlp": {
+      "additionalProperties": false,
+      "properties": {
+        "counts_only_themes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Counts Only Themes",
+          "type": "array"
+        },
+        "themes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Themes"
+        }
+      },
+      "title": "Nlp",
+      "type": "object"
+    },
+    "Pii": {
+      "additionalProperties": false,
+      "description": "hmac: hashed into the respondent key; drop: never read; band: replaced by a coarse band.\nEvery one is removed from staging.",
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/PiiField"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "scan_free_text": {
+          "default": true,
+          "title": "Scan Free Text",
+          "type": "boolean"
+        }
+      },
+      "title": "Pii",
+      "type": "object"
+    },
+    "PiiField": {
+      "additionalProperties": false,
+      "description": "A source field that holds personal data and what happens to it (brief section 5.1).",
+      "properties": {
+        "action": {
+          "enum": [
+            "hmac",
+            "drop",
+            "band"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "band": {
+          "anyOf": [
+            {
+              "enum": [
+                "age_10y",
+                "region_fr_be"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Band"
+        },
+        "canonical": {
+          "title": "Canonical",
+          "type": "string"
+        },
+        "normalize": {
+          "default": "none",
+          "enum": [
+            "email",
+            "phone_e164",
+            "trim_lower",
+            "none"
+          ],
+          "title": "Normalize",
+          "type": "string"
+        },
+        "source_field": {
+          "title": "Source Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_field",
+        "canonical",
+        "action"
+      ],
+      "title": "PiiField",
+      "type": "object"
+    },
+    "Product": {
+      "additionalProperties": false,
+      "properties": {
+        "benchmark": {
+          "default": false,
+          "title": "Benchmark",
+          "type": "boolean"
+        },
+        "brand": {
+          "title": "Brand",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "brand",
+        "variant"
+      ],
+      "title": "Product",
+      "type": "object"
+    },
+    "Quality": {
+      "additionalProperties": false,
+      "description": "Overrides of the flag thresholds; anything absent keeps the default in int_quality_signals.",
+      "properties": {
+        "bot_speed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BotSpeed"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "duplicate_payload_min_answers": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Payload Min Answers"
+        },
+        "duplicate_payload_window_minutes": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Payload Window Minutes"
+        },
+        "excluded_flags": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "bot_honeypot",
+                  "bot_speed",
+                  "speeder",
+                  "straightliner",
+                  "duplicate_superseded",
+                  "duplicate_payload",
+                  "partial"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excluded Flags"
+        },
+        "speeder": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Speeder"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "straightline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Straightline"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Quality",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribute"
+        },
+        "comparability_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comparability Group"
+        },
+        "conditional": {
+          "default": false,
+          "title": "Conditional",
+          "type": "boolean"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective To"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "$ref": "#/$defs/Label"
+          },
+          "minItems": 1,
+          "title": "Labels",
+          "type": "array"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "penalty_on": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Penalty On"
+        },
+        "position": {
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "source_fields": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/SourceField"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Source Fields",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "hedonic",
+            "purchase_intent",
+            "jar",
+            "likert",
+            "single_choice",
+            "multi_choice",
+            "free_text",
+            "numeric",
+            "boolean",
+            "nps",
+            "csat",
+            "ces"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "type",
+        "position",
+        "source_fields",
+        "labels"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Reporting": {
+      "additionalProperties": false,
+      "properties": {
+        "min_cell_size": {
+          "default": 30,
+          "minimum": 1,
+          "title": "Min Cell Size",
+          "type": "integer"
+        }
+      },
+      "title": "Reporting",
+      "type": "object"
+    },
+    "Respondent": {
+      "additionalProperties": false,
+      "description": "Which hidden fields identify a respondent. They are hashed (HMAC), never analysed.",
+      "properties": {
+        "identity_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Identity Fields",
+          "type": "array"
+        }
+      },
+      "title": "Respondent",
+      "type": "object"
+    },
+    "Retention": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_pii_days": {
+          "default": 30,
+          "minimum": 0,
+          "title": "Raw Pii Days",
+          "type": "integer"
+        },
+        "response_days": {
+          "default": 730,
+          "minimum": 1,
+          "title": "Response Days",
+          "type": "integer"
+        }
+      },
+      "title": "Retention",
+      "type": "object"
+    },
+    "Scale": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "max": {
+          "title": "Max",
+          "type": "integer"
+        },
+        "min": {
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "title": "Scale",
+      "type": "object"
+    },
+    "Screener": {
+      "additionalProperties": false,
+      "description": "The questions that decide whether a response may be analysed at all (brief section 3.8).\n\nFields name QUESTIONS (by key), values name OPTIONS of those questions (by option key); the\nage and consent gate maps the answer text back to an option key before it compares.",
+      "properties": {
+        "age_field": {
+          "title": "Age Field",
+          "type": "string"
+        },
+        "consent_field": {
+          "title": "Consent Field",
+          "type": "string"
+        },
+        "consent_value": {
+          "title": "Consent Value",
+          "type": "string"
+        },
+        "qualifying_values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Qualifying Values",
+          "type": "array"
+        },
+        "smoker_field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smoker Field"
+        },
+        "underage_values": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Underage Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "consent_field",
+        "consent_value",
+        "age_field",
+        "underage_values"
+      ],
+      "title": "Screener",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "freshness_target_minutes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshness Target Minutes"
+        },
+        "ingest": {
+          "enum": [
+            "webhook",
+            "pull",
+            "upload"
+          ],
+          "title": "Ingest",
+          "type": "string"
+        },
+        "instance": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Instance",
+          "type": "string"
+        },
+        "reconcile": {
+          "default": "daily",
+          "enum": [
+            "none",
+            "daily"
+          ],
+          "title": "Reconcile",
+          "type": "string"
+        },
+        "survey_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Survey Ids",
+          "type": "array"
+        },
+        "system": {
+          "enum": [
+            "formbricks",
+            "limesurvey",
+            "google_forms",
+            "file"
+          ],
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "instance",
+        "survey_ids",
+        "ingest"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourceField": {
+      "additionalProperties": false,
+      "description": "A source field id that carries a question, valid from `from` (inclusive) until `until`\n(exclusive). Open ends mean always.",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Until"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "SourceField",
+      "type": "object"
+    },
+    "Speeder": {
+      "additionalProperties": false,
+      "properties": {
+        "fallback_seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback Seconds"
+        },
+        "median_ratio": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Median Ratio"
+        },
+        "min_sample": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Sample"
+        }
+      },
+      "title": "Speeder",
+      "type": "object"
+    },
+    "Straightline": {
+      "additionalProperties": false,
+      "properties": {
+        "min_items": {
+          "anyOf": [
+            {
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Items"
+        }
+      },
+      "title": "Straightline",
+      "type": "object"
+    },
+    "Study": {
+      "additionalProperties": false,
+      "description": "The study a survey belongs to (brief section 5.1); `products` maps the blind code to the product.",
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "client": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client"
+        },
+        "field_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field End"
+        },
+        "field_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Start"
+        },
+        "methodology": {
+          "anyOf": [
+            {
+              "const": "monadic",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Methodology"
+        },
+        "products": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Product"
+          },
+          "title": "Products",
+          "type": "object"
+        },
+        "quotas": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Quotas",
+          "type": "object"
+        },
+        "sample_sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sample Sources",
+          "type": "array"
+        },
+        "study_key": {
+          "title": "Study Key",
+          "type": "string"
+        },
+        "target_completes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Completes"
+        }
+      },
+      "required": [
+        "study_key"
+      ],
+      "title": "Study",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "display_name": {
+      "title": "Display Name",
+      "type": "string"
+    },
+    "hidden_fields": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Hidden Fields",
+      "type": "object"
+    },
+    "languages": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Languages",
+      "type": "array"
+    },
+    "nlp": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Nlp"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "pii": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pii"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "quality": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quality"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    },
+    "regulated": {
+      "default": false,
+      "title": "Regulated",
+      "type": "boolean"
+    },
+    "reporting": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reporting"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "respondent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Respondent"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "retention": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Retention"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "scales": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Scale"
+      },
+      "title": "Scales",
+      "type": "object"
+    },
+    "screener": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Screener"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "spec_version": {
+      "title": "Spec Version",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "paused",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "study": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Study"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "survey_key": {
+      "title": "Survey Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "spec_version",
+    "survey_key",
+    "display_name",
+    "owner",
+    "status",
+    "source",
+    "languages",
+    "questions"
+  ],
+  "title": "SurveyConfig",
+  "type": "object"
+}

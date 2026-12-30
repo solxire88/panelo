@@ -1,0 +1,56 @@
+# Single entry point for the web UIs. Dev: plain HTTP on the host port CADDY_HTTP_PORT (default 8080),
+# hostnames *.localhost. Production: set CADDY_SCHEME= (empty) and real hostnames in .env, and Caddy
+# gets and renews certificates automatically.
+{
+	admin 127.0.0.1:2019
+}
+
+# Dagster has no login of its own, so it sits behind basic auth (user: admin).
+{$CADDY_SCHEME:http://}{$DAGSTER_HOST:dagster.localhost} {
+	basic_auth {
+		admin {file./run/secrets/caddy_basic_auth_hash}
+	}
+	encode gzip
+	reverse_proxy dagster-webserver:3000
+}
+
+# The health app has no login of its own either: same basic auth.
+{$CADDY_SCHEME:http://}{$HEALTH_HOST:health.localhost} {
+	basic_auth {
+		admin {file./run/secrets/caddy_basic_auth_hash}
+	}
+	encode gzip
+	reverse_proxy health-app:8000
+}
+
+# Superset has its own login (admin user, secrets/superset_admin_password).
+{$CADDY_SCHEME:http://}{$SUPERSET_HOST:superset.localhost} {
+	encode gzip
+	reverse_proxy superset:8088
+}
+
+# Webhooks from survey tools and file uploads. Only /hooks/* (the receiver checks the signature itself) and
+# /upload/* (behind basic auth) reach the receiver;
+# everything else, including the receiver's /healthz, is not exposed. Caddy caps bodies at 1 MB; the
+# receiver enforces its own 512 KB limit.
+{$CADDY_SCHEME:http://}{$HOOKS_HOST:hooks.localhost} {
+	handle /hooks/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy receiver:8000
+	}
+	# CSV and Excel uploads: basic auth (user: admin), 20 MB
+	handle /upload/* {
+		request_body {
+			max_size 20MB
+		}
+		basic_auth {
+			admin {file./run/secrets/caddy_basic_auth_hash}
+		}
+		reverse_proxy receiver:8000
+	}
+	handle {
+		respond 404
+	}
+}

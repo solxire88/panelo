@@ -1,0 +1,146 @@
+# Throwaway Formbricks used ONLY to record webhook fixtures (task 6). Not part of the product stack.
+# Subset of Formbricks' official docker-compose (v6.2.3): app, migration, pgvector Postgres, Valkey, SpiceDB
+# (v6 refuses to start without it). Left out: Cube (analytics dashboards) and Hub (feedback-record API).
+# Run: see README.md in this folder.
+name: formbricks-recorder
+
+x-env: &env
+  WEBAPP_URL: http://localhost:3055
+  BETTER_AUTH_URL: http://localhost:3055
+  NEXTAUTH_URL: http://localhost:3055
+  DATABASE_URL: postgresql://postgres:${FB_DB_PASSWORD}@postgres:5432/formbricks?schema=public
+  REDIS_URL: redis://redis:6379
+  BETTER_AUTH_SECRET: ${FB_AUTH_SECRET}
+  NEXTAUTH_SECRET: ${FB_AUTH_SECRET}
+  ENCRYPTION_KEY: ${FB_ENCRYPTION_KEY}
+  CRON_SECRET: ${FB_CRON_SECRET}
+  EMAIL_VERIFICATION_DISABLED: "1"
+  PASSWORD_RESET_DISABLED: "1"
+  AUTHZED_ENABLED: "true"
+  AUTHZED_ENDPOINT: spicedb:50051
+  AUTHZED_TOKEN: ${FB_AUTHZED_TOKEN}
+  AUTHZED_SYSTEM_KEY: formbricks
+  AUTHZED_INSECURE: "true"
+  AUTHZED_CONSISTENCY: fully_consistent
+  # The app's env validation demands these although Hub and Cube are not started here (inert).
+  HUB_API_URL: http://hub.invalid:8080
+  HUB_API_KEY: unused-placeholder
+  CUBEJS_API_URL: http://cube.invalid:4000
+  CUBEJS_API_SECRET: unused-placeholder
+  TELEMETRY_DISABLED: "1"
+  # Formbricks refuses webhook URLs on private addresses; the capture sink is one. Throwaway stack only.
+  DANGEROUSLY_ALLOW_WEBHOOK_INTERNAL_URLS: "1"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_PASSWORD: ${FB_DB_PASSWORD}
+      POSTGRES_DB: formbricks
+    volumes:
+      - fb_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d formbricks"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: valkey/valkey@sha256:169567d6288e5f08aa141847c0c3e0864a32e727682ca6f052a20567c7103ef8
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  spicedb-db-bootstrap:
+    # Creates the spicedb role and database inside the same Postgres (idempotent).
+    image: pgvector/pgvector:pg18
+    restart: "no"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export PGPASSWORD="$$ADMIN_PW"
+        psql -h postgres -U postgres -d postgres -v ON_ERROR_STOP=1 -v pw="$$SPICEDB_PW" <<'SQL'
+        select 'create role spicedb login password ' || quote_literal(:'pw')
+          where not exists (select 1 from pg_roles where rolname = 'spicedb') \gexec
+        select 'create database spicedb owner spicedb'
+          where not exists (select 1 from pg_database where datname = 'spicedb') \gexec
+        SQL
+    environment:
+      ADMIN_PW: ${FB_DB_PASSWORD}
+      SPICEDB_PW: ${FB_SPICEDB_DB_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  spicedb-migrate:
+    image: authzed/spicedb:v1.57.1
+    restart: "no"
+    command: datastore migrate head
+    environment:
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${FB_SPICEDB_DB_PASSWORD}@postgres:5432/spicedb?sslmode=disable
+    depends_on:
+      spicedb-db-bootstrap: {condition: service_completed_successfully}
+
+  spicedb:
+    image: authzed/spicedb:v1.57.1
+    command: serve
+    environment:
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${FB_SPICEDB_DB_PASSWORD}@postgres:5432/spicedb?sslmode=disable
+      SPICEDB_GRPC_PRESHARED_KEY: ${FB_AUTHZED_TOKEN}
+      SPICEDB_TELEMETRY_ENDPOINT: ""
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      spicedb-migrate: {condition: service_completed_successfully}
+
+  authzed-initialize:
+    # Writes the access-control schema into SpiceDB (formbricks-authzed upgrade prepare).
+    image: ghcr.io/formbricks/formbricks:6.2.3
+    restart: "no"
+    entrypoint: ["formbricks-authzed"]
+    command: ["upgrade", "prepare"]
+    environment: *env
+    depends_on:
+      formbricks-migrate: {condition: service_completed_successfully}
+      spicedb: {condition: service_healthy}
+
+  formbricks-migrate:
+    image: ghcr.io/formbricks/formbricks:6.2.3
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command: ["node packages/database/dist/scripts/apply-migrations.js"]
+    environment: *env
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  formbricks:
+    image: ghcr.io/formbricks/formbricks:6.2.3
+    environment:
+      <<: *env
+      SKIP_STARTUP_MIGRATION: "true"
+    ports:
+      - "127.0.0.1:3055:3000"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      formbricks-migrate: {condition: service_completed_successfully}
+      authzed-initialize: {condition: service_completed_successfully}
+
+  capture:
+    # Records every webhook Formbricks sends. Files land in ./captured (gitignored).
+    image: python:3.12-slim
+    command: ["python", "/capture.py", "8000", "/captured"]
+    volumes:
+      - ./capture.py:/capture.py:ro
+      - ./captured:/captured
+
+volumes:
+  fb_pg:
